@@ -10,6 +10,12 @@ from urllib.request import Request, urlopen
 
 def run(exe: Path) -> None:
     with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as temporary:
+        profile = Path(temporary) / "data" / "catalog" / "vehicle-profile.json"
+        profile.parent.mkdir(parents=True)
+        profile.write_text(json.dumps({"manufacturer": "FAW Toyota", "model": "Corolla Cross Hybrid",
+                                       "modelYear": 2026, "modelFamily": "MXGH10L-BHXJBC",
+                                       "engine": "M20G-FXS", "market": "China", "vin": ""}),
+                           encoding="utf-8")
         app = subprocess.Popen([str(exe), "-no-browser", "-data-root", temporary],
                                stdout=subprocess.PIPE, text=True)
         try:
@@ -48,9 +54,17 @@ def run(exe: Path) -> None:
             assert message["status"] == "complete"
             assert message["payload"] == "62F18101020304050607"
             assert trace["txPerformed"] is False
+            coverage = api("coverage")
+            assert len(coverage["ecus"]) == 23, len(coverage["ecus"])
+            assert all(item.get("catalogOnly") is True and item.get("connected") is None
+                       for item in coverage["ecus"])
+            assert coverage["vehicleProfile"]["modelFamily"] == "MXGH10L-BHXJBC"
+            integrations = api("integrations")["integrations"]
+            cli = next(item for item in integrations if item["id"] == "toyota-cli")
+            assert cli["status"].startswith("Not bundled")
             catalog = api("toyo-catalog")
             assert catalog["available"] is False
-            print("API smoke: locale persistence, ISO-TP replay, offline catalog status OK")
+            print("API smoke: locale persistence, ISO-TP, 23 offline ECU cards, profile and integration registry OK")
         finally:
             app.terminate()
             app.wait(timeout=5)

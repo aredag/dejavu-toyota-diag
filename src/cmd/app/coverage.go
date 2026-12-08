@@ -2,8 +2,11 @@ package main
 
 import (
 	"fmt"
+	"path/filepath"
 	"sort"
 	"strings"
+
+	"mytoyota/internal/ecumap"
 )
 
 func (s *Store) coverage(reportName, healthName string, includeSignals bool, gtseSource string) (M, error) {
@@ -62,6 +65,20 @@ func (s *Store) coverage(reportName, healthName string, includeSignals bool, gts
 		}
 		ecus = append(ecus, row)
 	}
+	// The board is also useful on a clean Portable install. Seed missing
+	// entries from the sanitized, offline route catalog; this is catalog
+	// availability only and must never be represented as a vehicle response.
+	seenIDs := map[string]bool{}
+	for _, ecu := range ecus {
+		seenIDs[fmt.Sprint(ecu["id"])] = true
+	}
+	for _, route := range ecumap.Routes() {
+		key := fmt.Sprint(route.ID)
+		if seenIDs[key] {
+			continue
+		}
+		ecus = append(ecus, M{"name": route.Name, "id": route.ID, "bus": nil, "connected": nil, "calibrations": route.Calibrations, "dtc": nil, "dataLists": 0, "catalogOnly": true})
+	}
 	observed := []M{}
 	if reportName != "" {
 		logs, err := loadGTSR(s.Root, reportName)
@@ -102,7 +119,8 @@ func (s *Store) coverage(reportName, healthName string, includeSignals bool, gts
 		}
 	}
 	sort.Strings(missing)
-	return M{"missingFromSnapshot": missing, "ecus": ecus, "connected": linked, "time": data["pcTime"], "healthPath": health["path"], "report": reportName, "addresses": observed}, nil
+	profile := loadJSON(filepath.Join(s.Root, "data", "catalog", "vehicle-profile.json"))
+	return M{"missingFromSnapshot": missing, "ecus": ecus, "connected": linked, "time": data["pcTime"], "healthPath": health["path"], "addresses": observed, "catalogSource": ecumap.Source, "vehicleProfile": profile}, nil
 }
 
 func recordedSignals(sources []Record) []M {

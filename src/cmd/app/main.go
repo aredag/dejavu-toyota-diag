@@ -30,10 +30,10 @@ import (
 	"time"
 )
 
-//go:embed index.html field_tools.js dashboards.js engineering.js connection.js locale.js locales/*.json j2534_worker_x86.bin j2534_worker_x64.bin
+//go:embed index.html field_tools.js dashboards.js engineering.js connection.js locale.js locales/*.json integrations.json j2534_worker_x86.bin j2534_worker_x64.bin
 var assets embed.FS
 
-const appVersion = "0.17.0-dev1"
+const appVersion = "0.17.1-dev1"
 
 type M = map[string]any
 type Record struct {
@@ -1066,6 +1066,14 @@ func main() {
 			write(w, ecumap.Candidates(id))
 		case "api/ecu-routes":
 			write(w, M{"source": ecumap.Source, "routes": ecumap.Routes(), "hypotheses": loadJSON(filepath.Join(root, "data", "research", "ecu-route-hypotheses.json"))})
+		case "api/integrations":
+			body, err := assets.ReadFile("integrations.json")
+			if err != nil {
+				http.Error(w, "Integration registry unavailable", http.StatusInternalServerError)
+				return
+			}
+			w.Header().Set("Content-Type", "application/json; charset=utf-8")
+			_, _ = w.Write(body)
 		case "api/coverage":
 			v, err := s.coverage(r.URL.Query().Get("report"), r.URL.Query().Get("health"), r.URL.Query().Get("signals") == "1", r.URL.Query().Get("gtse"))
 			if err != nil {

@@ -4,7 +4,7 @@ An offline-first diagnostic and trace-analysis tool for Toyota vehicles, with a 
 
 **Author:** Andrei (`aredag`)
 
-The interface starts in English. Russian is available in **Settings → Interface language**. Language packs are separate JSON files so more languages can be added without changing diagnostic code.
+The interface starts in English. Use **Settings → Interface language** to switch to Russian. Language packs are separate JSON files, so more languages can be added without changing diagnostic code.
 
 ## Download and run
 
@@ -33,7 +33,11 @@ Automatic driver selection and sequential fallback are limited to opening a regi
 - UDS SID, DID, and NRC inspection; offline ISO-TP multi-frame reassembly from explicitly labelled saved CAN frames.
 - Candidate signal catalog import for CSV and OBDb v3 JSON, preserving source, revision, and license metadata.
 - Replay, history, report export, synthetic scenarios, and adapter capability information.
+- An offline ECU board seeded from the included route evidence catalog; a clean Portable install shows 23 reference cards with unknown Health Check status until a report is imported.
+- An **Integrations** screen that records each tool's source, revision, license, operating mode, diagnostic value, and limits. Toyota CLI is listed as research only until redistribution terms are verifiable.
 - English and Russian interface packs, stored separately from application logic.
+
+See [docs/INTEGRATIONS.md](docs/INTEGRATIONS.md) for the integration lifecycle and safety contract.
 
 Imported signal definitions remain unverified candidates. Data from another market or model does not become a confirmed signal for a FAW China vehicle. The engine DID `0x1BDD` is excluded from automatic polling.
 

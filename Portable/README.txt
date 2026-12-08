@@ -1,9 +1,13 @@
 # MyToyotaDiagnostics Portable
 
-Windows x64 Portable package, version 0.17.0-dev1. Run `MyToyotaDiagnostics.exe`.
+Windows x64 Portable package, version 0.17.1-dev1. Run `MyToyotaDiagnostics.exe`.
 
-The first-run profile is empty. The app keeps settings and any recordings in this folder. Do not share logs or recordings without checking them for VIN and other personal vehicle data.
+The clean profile is set to FAW Toyota Corolla Cross Hybrid, China, 2026, MXGH10L-BHXJBC / M20G-FXS. This is a manually selected reference profile; the VIN is blank and no personal Health Check or recordings are included. The ECU board shows 23 offline route-reference cards. These cards do not mean the vehicle responded; import a saved Health Check to see observed results.
+
+The app keeps settings and any recordings in this folder. Do not share logs or recordings without checking them for VIN and other personal vehicle data.
 
 For live standard OBD-II Mode 01, install a supported J2534 driver's official vendor package and make sure it registers with Windows. The app includes x86/x64 worker processes, not vendor DLLs. A successful Probe checks only the driver's availability, not vehicle compatibility.
 
-See the repository README for adapter requirements, safety limits, and catalog licensing details.
+English is the default. Open **Settings → Interface language** to switch to Russian. The **Integrations** screen lists bundled features and research candidates with their sources and limits.
+
+See the repository README and `docs/INTEGRATIONS.md` for adapter requirements, safety limits, and catalog licensing details.

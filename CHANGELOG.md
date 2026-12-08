@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.17.1-dev1
+
+- Show the offline Toyota ECU route catalog as cards on clean Portable installs, with unknown connection status clearly separated from saved Health Check responses.
+- Display the selected vehicle profile above the ECU board and state that it was selected manually, not decoded from VIN.
+- Add a user-facing integration registry with origin, revision, license, mode, diagnostic value, and limits; record Toyota CLI as research-only pending redistribution licensing and toolchain compatibility.
+- Extend offline API and Edge smoke coverage for the ECU board, profile, integration registry, and language switching.
+
 ## 0.17.0-dev1
 
 - Added an English-first interface with a persistent English/Russian language selector in Settings.

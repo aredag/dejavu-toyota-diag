@@ -1,0 +1,60 @@
+{
+  "schemaVersion": 1,
+  "integrations": [
+    {
+      "id": "obd2-mode01",
+      "name": "Standard OBD-II Mode 01",
+      "category": "Live transport",
+      "status": "Integrated",
+      "source": "Application implementation; SAE-defined service family",
+      "license": "Application MIT; standard protocol implementation",
+      "mode": "Read-only live, through a registered J2534 driver",
+      "helpsWith": "Supported-PID discovery and standard engine parameters",
+      "limits": "Requires an installed vendor driver and compatible adapter/vehicle; no manufacturer-specific ECU coverage is implied"
+    },
+    {
+      "id": "isotp-offline",
+      "name": "ISO-TP saved-trace decoder",
+      "category": "Trace analysis",
+      "status": "Integrated",
+      "source": "Application implementation with synthetic fixtures",
+      "license": "Application MIT",
+      "mode": "Offline only",
+      "helpsWith": "Reassembles explicitly labelled saved CAN frames for UDS inspection",
+      "limits": "Does not capture live traffic or transmit frames"
+    },
+    {
+      "id": "toyota-ecu-routes",
+      "name": "Toyota ECU route evidence catalog",
+      "category": "ECU coverage",
+      "status": "Integrated, evidence-limited",
+      "source": "Redacted local saved-trace review; see ECU card evidence fields",
+      "license": "Application MIT; route rows are curated project data",
+      "mode": "Offline reference; candidate checks remain explicit user actions",
+      "helpsWith": "Displays ECU cards and separates observed route evidence from unknown status",
+      "limits": "Not proof for another vehicle; does not add entries to automatic polling"
+    },
+    {
+      "id": "obdb-import",
+      "name": "OBDb signal-definition import",
+      "category": "Signal catalogs",
+      "status": "Integrated, candidate-only",
+      "source": "OBDb-compatible JSON supplied by the user",
+      "license": "Recorded from the imported source; verify before redistribution",
+      "mode": "Offline metadata import; formulas are not executed",
+      "helpsWith": "Searches and compares PID/DID definitions while retaining source metadata",
+      "limits": "Imported definitions do not become confirmed vehicle signals or live requests"
+    },
+    {
+      "id": "toyota-cli",
+      "name": "toyo-cli (Toyota diagnostics catalog tool)",
+      "category": "External research candidate",
+      "status": "Not bundled: redistribution license not verified",
+      "source": "https://github.com/kaikozlov/toyota-diagnostics · reviewed commit 6df0e24d5e696a33d5dd3acd27234ec26e12cb56",
+      "license": "No LICENSE file found in the reviewed repository tree",
+      "mode": "Standalone Go CLI; upstream requires Go 1.27.3 and catalog data via Git LFS",
+      "helpsWith": "Potential offline cross-model ECU, signal, DTC, and vehicle catalog exploration",
+      "limits": "Upstream includes active and potentially mutating live commands; no code/data is copied or invoked by this app"
+    }
+  ]
+}

@@ -19,7 +19,7 @@ type Route struct {
 	RxRow        int      `json:"rxRow"`
 }
 
-const Source = "20261205184238578.gtsr / com_20261205184042876.log"
+const Source = "Redacted local GTSR evidence"
 
 //go:embed verified.json
 var raw []byte
