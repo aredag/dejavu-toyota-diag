@@ -4,6 +4,7 @@
 
 - Record historical Autel Mode 01 and GTS+ / GTSE evidence separately from validation of the current executable.
 - Publish the current state, OBD-II coverage, Toyota catalog applicability, D-PDU status, and phased roadmap; source-control project documentation while keeping private logs and vehicle files excluded.
+- Add J2534/GTS+ boundaries, a read-only session checklist, and separate offline versus physical verification plans.
 
 ## 0.17.2-dev1
 

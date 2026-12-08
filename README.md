@@ -47,7 +47,7 @@ Imported signal definitions remain unverified candidates. Data from another mark
 
 The public build is read-only. It does not provide ECU writing, Security Access, DTC clearing, Active Tests, programming, or calibration changes. The Toyota catalog, when separately licensed data is available, is offline reference material and does not expand the live-read allowlist.
 
-First use should be with the vehicle parked, ignition and adapter used according to their manufacturers' instructions, and only after reviewing the installed J2534 driver. Start with Probe; then use the standard OBD-II mode and confirm the supported-PID bitmap before interpreting readings. Never treat a simulator or a saved recording as a live vehicle result.
+For a new adapter or repeat session, keep the vehicle parked, follow the ignition and adapter instructions, and review the installed J2534 driver. Start with Probe; then use standard OBD-II and confirm the supported-PID bitmap before interpreting readings. Historical on-car reports are summarized in `docs/VEHICLE_VALIDATION.md`; never treat a simulator or saved recording as a live result.
 
 ## Build and checks
 
@@ -68,6 +68,10 @@ The UI and protocol smoke checks use synthetic fixtures. They do not contact a c
 - `src/internal/` — protocol and application support code.
 - `src/cmd/app/locales/` — interface dictionaries and the language index. Add a JSON dictionary and an entry to `index.json` to extend the language list.
 - `Portable/` — downloadable Windows app and empty first-run data folders.
+- `docs/CURRENT_STATE.md`, `docs/ROADMAP.md`, `docs/APP_AUDIT.md` — current implementation and priorities.
+- `docs/OBDII.md`, `docs/TOYOTA_CATALOG.md`, `docs/DPDU.md`, `docs/VEHICLE_VALIDATION.md` — supported paths, applicability, and evidence limits.
+- `docs/J2534.md`, `docs/GTS_INTEGRATION.md`, `docs/FIRST_VEHICLE_SESSION.md`, `docs/TEST_PLAN.md` — adapter boundary, safe session procedure, and verification scope.
+- `docs/RESEARCH_SOURCES.md`, `docs/INTEGRATIONS.md`, `docs/SAFETY.md` — source review, integration lifecycle, and safety boundary.
 - `docs/LOCALIZATION.md` — how to extend and audit interface translations.
 
 ## License and third-party components

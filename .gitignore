@@ -51,12 +51,16 @@
 !/docs/ARCHITECTURE.md
 !/docs/CURRENT_STATE.md
 !/docs/DPDU.md
+!/docs/FIRST_VEHICLE_SESSION.md
+!/docs/GTS_INTEGRATION.md
 !/docs/INTEGRATIONS.md
+!/docs/J2534.md
 !/docs/LOCALIZATION.md
 !/docs/OBDII.md
 !/docs/RESEARCH_SOURCES.md
 !/docs/ROADMAP.md
 !/docs/SAFETY.md
+!/docs/TEST_PLAN.md
 !/docs/TOYOTA_CATALOG.md
 !/docs/VEHICLE_VALIDATION.md
 /src/audit_capture_bytes.py
