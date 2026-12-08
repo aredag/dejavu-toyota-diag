@@ -13,7 +13,13 @@ from websockets.sync.client import connect
 def run(exe: Path, edge: Path) -> None:
     with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as temporary:
         root = Path(temporary)
-        app = subprocess.Popen([str(exe), "-no-browser", "-data-root", str(root / "data")],
+        profile = root / "data" / "catalog" / "vehicle-profile.json"
+        profile.parent.mkdir(parents=True)
+        profile.write_text(json.dumps({"manufacturer": "FAW Toyota", "model": "Corolla Cross Hybrid",
+                                       "modelYear": 2026, "modelFamily": "MXGH10L-BHXJBC",
+                                       "engine": "M20G-FXS", "market": "China", "vin": ""}),
+                           encoding="utf-8")
+        app = subprocess.Popen([str(exe), "-no-browser", "-data-root", str(root)],
                                stdout=subprocess.PIPE, text=True)
         browser = None
         try:
@@ -79,7 +85,23 @@ def run(exe: Path, edge: Path) -> None:
                 evaluate("document.querySelector('#nav button[data-tab=\"2\"]').click()")
                 wait("document.querySelectorAll('#ecuTiles .ecu-tile').length === 23")
                 wait("document.querySelector('#ecuBoardCount')?.textContent.includes('23 blocks · test offline catalog')")
-                wait("document.querySelector('#ecuTiles').textContent.includes('Catalog · no Health Check data')")
+                wait("document.querySelector('#ecuTiles').textContent.includes('Catalog · no Health Check data · CAN ✓')")
+                wait("Boolean(document.querySelector('#ecuIdentify'))")
+                profile.write_text(json.dumps({"manufacturer": "Toyota", "model": "RAV4 Hybrid",
+                                               "modelYear": 2023, "modelFamily": "XA50",
+                                               "engine": "A25A-FXS", "market": "North America", "vin": ""}),
+                                   encoding="utf-8")
+                evaluate("switchTab('Connection Manager')")
+                evaluate("document.querySelector('#nav button[data-tab=\"2\"]').click()")
+                wait("document.querySelector('#ecuTiles').textContent.includes('route from another profile')")
+                wait("!document.querySelector('#ecuIdentify')")
+                profile.write_text(json.dumps({"manufacturer": "FAW Toyota", "model": "Corolla Cross Hybrid",
+                                               "modelYear": 2026, "modelFamily": "MXGH10L-BHXJBC",
+                                               "engine": "M20G-FXS", "market": "China", "vin": ""}),
+                                   encoding="utf-8")
+                evaluate("switchTab('Connection Manager')")
+                evaluate("document.querySelector('#nav button[data-tab=\"2\"]').click()")
+                wait("Boolean(document.querySelector('#ecuIdentify'))")
                 evaluate("switchTab('Настройки')")
                 wait("Boolean(document.querySelector('#appLanguage'))")
                 evaluate("(()=>{const s=document.querySelector('#appLanguage');s.value='ru';s.dispatchEvent(new Event('change'))})()")

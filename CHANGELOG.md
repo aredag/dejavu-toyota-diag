@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.17.2-dev1
+
+- Scope Toyota-specific ECU route and engine reads to the exact manually selected FAW China Corolla Cross Hybrid 2026 / MXGH10L-BHXJBC / M20G-FXS profile.
+- Keep route cards visible for other profiles as references while suppressing live request controls and rejecting direct API attempts.
+- Add automated mismatch tests and test profile switching in the Edge smoke workflow.
+
 ## 0.17.1-dev1
 
 - Show the offline Toyota ECU route catalog as cards on clean Portable installs, with unknown connection status clearly separated from saved Health Check responses.

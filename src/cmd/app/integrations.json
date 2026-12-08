@@ -32,7 +32,7 @@
       "license": "Application MIT; route rows are curated project data",
       "mode": "Offline reference; candidate checks remain explicit user actions",
       "helpsWith": "Displays ECU cards and separates observed route evidence from unknown status",
-      "limits": "Not proof for another vehicle; does not add entries to automatic polling"
+      "limits": "Route-based live reads are gated to the exact FAW China Corolla Cross Hybrid 2026 profile; another vehicle sees reference-only routes and cannot start these requests"
     },
     {
       "id": "obdb-import",

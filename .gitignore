@@ -51,6 +51,8 @@
 !/docs/SAFETY.md
 !/docs/ARCHITECTURE.md
 !/docs/INTEGRATIONS.md
+!/docs/RESEARCH_SOURCES.md
+!/docs/APP_AUDIT.md
 /src/audit_capture_bytes.py
 /src/capture_connection.py
 /src/capture_engineering.py

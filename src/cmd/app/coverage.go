@@ -120,7 +120,17 @@ func (s *Store) coverage(reportName, healthName string, includeSignals bool, gts
 	}
 	sort.Strings(missing)
 	profile := loadJSON(filepath.Join(s.Root, "data", "catalog", "vehicle-profile.json"))
-	return M{"missingFromSnapshot": missing, "ecus": ecus, "connected": linked, "time": data["pcTime"], "healthPath": health["path"], "addresses": observed, "catalogSource": ecumap.Source, "vehicleProfile": profile}, nil
+	return M{"missingFromSnapshot": missing, "ecus": ecus, "connected": linked, "time": data["pcTime"], "healthPath": health["path"], "addresses": observed, "catalogSource": ecumap.Source, "vehicleProfile": profile, "routeProfileMatches": routeProfileMatches(s.Root)}, nil
+}
+
+func routeProfileMatches(root string) bool {
+	profile := obj(loadJSON(filepath.Join(root, "data", "catalog", "vehicle-profile.json")))
+	return strings.EqualFold(str(profile["manufacturer"]), "FAW Toyota") &&
+		strings.EqualFold(str(profile["model"]), "Corolla Cross Hybrid") &&
+		str(profile["modelYear"]) == "2026" &&
+		strings.EqualFold(str(profile["modelFamily"]), "MXGH10L-BHXJBC") &&
+		strings.EqualFold(str(profile["engine"]), "M20G-FXS") &&
+		strings.EqualFold(str(profile["market"]), "China")
 }
 
 func recordedSignals(sources []Record) []M {

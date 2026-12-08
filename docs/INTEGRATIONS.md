@@ -17,13 +17,14 @@ Each future adapter should expose a capability descriptor and a narrow interface
 - Preserve source URL, exact revision, license, original identifiers, import time, and verification state for catalog records.
 - Model/market/year/engine applicability is separate from protocol validity. FAW China MXGH10L-BHXJBC / M20G-FXS evidence must not be inferred from another Toyota platform.
 - A missing ECU response remains unknown or not observed; it is not a fault or proof that the ECU is absent.
+- The saved Toyota route evidence is scoped to FAW China Corolla Cross Hybrid 2026 / MXGH10L-BHXJBC / M20G-FXS. Live route checks are blocked unless the selected local profile matches all these fields.
 - Exports must state source type, vehicle profile, timestamps where available, and whether data is live, imported, replayed, or simulated. Strip VIN by default and ask before including it.
 - Never allow a repository integration to expand the live-read allowlist. Engine DID `0x1BDD` remains excluded from automatic polling.
 - License and dependency gates apply to executable code, databases, sample data, and generated binaries independently.
 
 ## Toyota CLI review
 
-The reviewed checkout is `kaikozlov/toyota-diagnostics` at `6df0e24d5e696a33d5dd3acd27234ec26e12cb56`. Its README describes an offline Toyota catalog CLI plus live commands, and its Go module requires Go 1.27.3 with a Git LFS catalog. No LICENSE file was present in that commit's repository root tree. The local checkout also contains unrelated uncommitted changes and is left untouched. It is listed as research only; code, database, and executable are not copied or launched from this app. Re-review when upstream publishes a redistribution license and the toolchain/catalog format can be validated.
+The reviewed checkout is `kaikozlov/toyota-diagnostics` at `6df0e24d5e696a33d5dd3acd27234ec26e12cb56`. Its README describes an offline Toyota catalog CLI plus live commands, and its Go module requires Go 1.27.3 with a Git LFS catalog. No LICENSE, COPYING, or NOTICE file was present in that commit's recursively listed tree. The local checkout also contains unrelated uncommitted changes and is left untouched. It is listed as research only; code, database, and executable are not copied or launched from this app. Re-review when upstream publishes a redistribution license and the toolchain/catalog format can be validated.
 
 ## Audit priorities
 

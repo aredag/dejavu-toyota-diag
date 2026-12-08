@@ -33,7 +33,16 @@ func TestJ2534Fixture(t *testing.T) {
 		t.Run(arch, func(t *testing.T) {
 			makeLink := func(scenarios ...string) *Link {
 				launch := 0
-				l := &Link{root: t.TempDir(), state: "Offline", diag: newDiagnosticLog(t.TempDir()), connectTimeout: time.Second}
+				root := t.TempDir()
+				profilePath := filepath.Join(root, "data", "catalog", "vehicle-profile.json")
+				if err := os.MkdirAll(filepath.Dir(profilePath), 0o700); err != nil {
+					t.Fatal(err)
+				}
+				profile := `{"manufacturer":"FAW Toyota","model":"Corolla Cross Hybrid","modelYear":2026,"modelFamily":"MXGH10L-BHXJBC","engine":"M20G-FXS","market":"China"}`
+				if err := os.WriteFile(profilePath, []byte(profile), 0o600); err != nil {
+					t.Fatal(err)
+				}
+				l := &Link{root: root, state: "Offline", diag: newDiagnosticLog(t.TempDir()), connectTimeout: time.Second}
 				l.workerCommand = func(mode string) (*exec.Cmd, error) {
 					scenario := scenarios[min(launch, len(scenarios)-1)]
 					launch++

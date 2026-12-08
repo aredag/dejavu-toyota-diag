@@ -33,7 +33,7 @@ import (
 //go:embed index.html field_tools.js dashboards.js engineering.js connection.js locale.js locales/*.json integrations.json j2534_worker_x86.bin j2534_worker_x64.bin
 var assets embed.FS
 
-const appVersion = "0.17.1-dev1"
+const appVersion = "0.17.2-dev1"
 
 type M = map[string]any
 type Record struct {
@@ -404,6 +404,11 @@ func (l *Link) start(mode string, auto bool) error {
 func (l *Link) startWithRecording(mode string, auto, record bool) error {
 	l.mu.Lock()
 	defer l.mu.Unlock()
+	if strings.HasPrefix(mode, "ecu:") || strings.HasPrefix(mode, "ecu-check:") || mode == "toyota" {
+		if !routeProfileMatches(l.root) {
+			return errors.New("Toyota ECU route checks are scoped to the FAW China Corolla Cross Hybrid 2026 profile; select and verify the matching vehicle profile first")
+		}
+	}
 	if _, ok := ecumap.ForMode(mode); !ok && len(ecumap.CandidatePlan(mode)) == 0 && mode != "probe" && mode != "obd" && mode != "toyota" {
 		return errors.New("invalid mode")
 	}
@@ -1065,7 +1070,7 @@ func main() {
 			}
 			write(w, ecumap.Candidates(id))
 		case "api/ecu-routes":
-			write(w, M{"source": ecumap.Source, "routes": ecumap.Routes(), "hypotheses": loadJSON(filepath.Join(root, "data", "research", "ecu-route-hypotheses.json"))})
+			write(w, M{"source": ecumap.Source, "routes": ecumap.Routes(), "routeProfileMatches": routeProfileMatches(root), "hypotheses": loadJSON(filepath.Join(root, "data", "research", "ecu-route-hypotheses.json"))})
 		case "api/integrations":
 			body, err := assets.ReadFile("integrations.json")
 			if err != nil {

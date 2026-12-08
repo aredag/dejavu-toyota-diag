@@ -50,5 +50,6 @@
   "test offline catalog · no Health Check loaded · ": "тестовый офлайн-каталог · Health Check не загружен · ",
   "Offline catalog; not verified on this vehicle": "Офлайн-каталог; на этом автомобиле не проверено",
   "23 blocks · test offline catalog · no Health Check loaded · 23 GTSR routes ·": "23 блоков · тестовый офлайн-каталог · Health Check не загружен · маршрутов по GTSR 23 ·",
-  "Catalog · no Health Check data · CAN ✓": "Каталог · нет данных Health Check · CAN ✓"
+  "Catalog · no Health Check data · CAN ✓": "Каталог · нет данных Health Check · CAN ✓",
+  "Route-based live reads are gated to the exact FAW China Corolla Cross Hybrid 2026 profile; another vehicle sees reference-only routes and cannot start these requests": "Прямое чтение маршрутов доступно только для точного профиля FAW Corolla Cross Hybrid 2026 (Китай); для другого автомобиля маршруты остаются справочными и запросы не запускаются"
 }

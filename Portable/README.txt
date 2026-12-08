@@ -1,6 +1,6 @@
 # MyToyotaDiagnostics Portable
 
-Windows x64 Portable package, version 0.17.1-dev1. Run `MyToyotaDiagnostics.exe`.
+Windows x64 Portable package, version 0.17.2-dev1. Run `MyToyotaDiagnostics.exe`.
 
 The clean profile is set to FAW Toyota Corolla Cross Hybrid, China, 2026, MXGH10L-BHXJBC / M20G-FXS. This is a manually selected reference profile; the VIN is blank and no personal Health Check or recordings are included. The ECU board shows 23 offline route-reference cards. These cards do not mean the vehicle responded; import a saved Health Check to see observed results.
 

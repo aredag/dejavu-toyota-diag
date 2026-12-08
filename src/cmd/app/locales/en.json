@@ -664,5 +664,13 @@
   "Telematics · маршрут подтверждён": "Telematics · route confirmed",
   "Tire Pressure Monitor · маршрут подтверждён": "Tire Pressure Monitor · route confirmed",
   "Кузов и питание": "Body and power",
-  "PORTABLE • v0.17.1-dev1": "PORTABLE • v0.17.1-dev1"
+  " Маршруты другой конфигурации доступны только как справочная информация; прямые запросы заблокированы.": " Routes from a different configuration are reference-only; direct requests are blocked.",
+  "маршрут другого профиля": "route from another profile",
+  "Известный маршрут относится к другому профилю и не активирован": "Known route belongs to another profile and is not enabled",
+  "Маршрут другого профиля; прямой запрос заблокирован": "Route belongs to another profile; direct request is blocked",
+  "Каталог · нет данных Health Check · маршрут другого профиля": "Catalog · no Health Check data · route from another profile",
+  "Ответил в Health Check · CAN ✓": "Responded in Health Check · CAN ✓",
+  "Нет ответа в Health Check · CAN ✓": "No response in Health Check · CAN ✓",
+  "PORTABLE • v0.17.2-dev1": "PORTABLE • v0.17.2-dev1",
+  "Маршруты другой конфигурации доступны только как справочная информация; прямые запросы заблокированы.": "Routes from another configuration are reference-only; direct requests are blocked."
 }

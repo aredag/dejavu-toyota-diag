@@ -33,7 +33,7 @@ Automatic driver selection and sequential fallback are limited to opening a regi
 - UDS SID, DID, and NRC inspection; offline ISO-TP multi-frame reassembly from explicitly labelled saved CAN frames.
 - Candidate signal catalog import for CSV and OBDb v3 JSON, preserving source, revision, and license metadata.
 - Replay, history, report export, synthetic scenarios, and adapter capability information.
-- An offline ECU board seeded from the included route evidence catalog; a clean Portable install shows 23 reference cards with unknown Health Check status until a report is imported.
+- An offline ECU board seeded from the included route evidence catalog; a clean Portable install shows 23 reference cards with unknown Health Check status until a report is imported. Toyota-specific route reads are gated to the exact manually selected FAW China 2026 profile.
 - An **Integrations** screen that records each tool's source, revision, license, operating mode, diagnostic value, and limits. Toyota CLI is listed as research only until redistribution terms are verifiable.
 - English and Russian interface packs, stored separately from application logic.
 

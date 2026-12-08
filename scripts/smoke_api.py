@@ -59,12 +59,24 @@ def run(exe: Path) -> None:
             assert all(item.get("catalogOnly") is True and item.get("connected") is None
                        for item in coverage["ecus"])
             assert coverage["vehicleProfile"]["modelFamily"] == "MXGH10L-BHXJBC"
+            assert coverage["routeProfileMatches"] is True
             integrations = api("integrations")["integrations"]
             cli = next(item for item in integrations if item["id"] == "toyota-cli")
             assert cli["status"].startswith("Not bundled")
+            profile_data = json.loads(profile.read_text(encoding="utf-8"))
+            profile_data["model"] = "RAV4"
+            profile.write_text(json.dumps(profile_data), encoding="utf-8")
+            assert api("ecu-routes")["routeProfileMatches"] is False
+            try:
+                api("action", {"Action": "ecu_identity", "ECUId": 372})
+            except HTTPError as error:
+                assert error.code == 400
+                assert "scoped to the FAW" in error.read().decode("utf-8")
+            else:
+                raise AssertionError("a FAW route request was allowed for a different model profile")
             catalog = api("toyo-catalog")
             assert catalog["available"] is False
-            print("API smoke: locale persistence, ISO-TP, 23 offline ECU cards, profile and integration registry OK")
+            print("API smoke: locale persistence, ISO-TP, 23 cards, profile-scoped route guard and integrations OK")
         finally:
             app.terminate()
             app.wait(timeout=5)
