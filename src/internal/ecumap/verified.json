@@ -1,0 +1,307 @@
+[
+  {
+    "name": "Engine",
+    "id": 372,
+    "requestCan": "700",
+    "responseCan": "708",
+    "txExt": null,
+    "rxExt": null,
+    "calibrations": [
+      "8A2220A16000"
+    ],
+    "txRow": 4678,
+    "rxRow": 4696
+  },
+  {
+    "name": "Hybrid Control",
+    "id": 397,
+    "requestCan": "7D2",
+    "responseCan": "7DA",
+    "txExt": null,
+    "rxExt": null,
+    "calibrations": [
+      "8A2520A08000",
+      "899850A05000"
+    ],
+    "txRow": 5562,
+    "rxRow": 5580
+  },
+  {
+    "name": "Motor Generator",
+    "id": 395,
+    "requestCan": "724",
+    "responseCan": "72C",
+    "txExt": null,
+    "rxExt": null,
+    "calibrations": [
+      "8A2810A01100",
+      "8A2A10A01100"
+    ],
+    "txRow": 6386,
+    "rxRow": 6404
+  },
+  {
+    "name": "HV Battery",
+    "id": 398,
+    "requestCan": "747",
+    "responseCan": "74F",
+    "txExt": null,
+    "rxExt": null,
+    "calibrations": [
+      "8989F0A01000",
+      "8989G0A01000"
+    ],
+    "txRow": 7282,
+    "rxRow": 7300
+  },
+  {
+    "name": "Brake/EPB",
+    "id": 435,
+    "requestCan": "7B0",
+    "responseCan": "7B8",
+    "txExt": null,
+    "rxExt": null,
+    "calibrations": [
+      "F15260A44200"
+    ],
+    "txRow": 8111,
+    "rxRow": 8129
+  },
+  {
+    "name": "Brake Booster",
+    "id": 466,
+    "requestCan": "750",
+    "responseCan": "758",
+    "txExt": 41,
+    "rxExt": 41,
+    "calibrations": [
+      "F152A0A03300"
+    ],
+    "txRow": 8537,
+    "rxRow": 8556
+  },
+  {
+    "name": "Tire Pressure Monitor",
+    "id": 452,
+    "requestCan": "750",
+    "responseCan": "758",
+    "txExt": 42,
+    "rxExt": 42,
+    "calibrations": [
+      "897BF6006000",
+      "897BF6003000"
+    ],
+    "txRow": 8730,
+    "rxRow": 8749
+  },
+  {
+    "name": "EMPS",
+    "id": 405,
+    "requestCan": "7A1",
+    "responseCan": "7A9",
+    "txExt": null,
+    "rxExt": null,
+    "calibrations": [
+      "8965F1601000",
+      "8A3111602000"
+    ],
+    "txRow": 8961,
+    "rxRow": 8979
+  },
+  {
+    "name": "Front Recognition Camera",
+    "id": 498,
+    "requestCan": "792",
+    "responseCan": "79A",
+    "txExt": null,
+    "rxExt": null,
+    "calibrations": [
+      "8646F1617100"
+    ],
+    "txRow": 9186,
+    "rxRow": 9204
+  },
+  {
+    "name": "Steering Angle Sensor",
+    "id": 445,
+    "requestCan": "7B3",
+    "responseCan": "7BB",
+    "txExt": null,
+    "rxExt": null,
+    "calibrations": [
+      "8924G0A03000"
+    ],
+    "txRow": 9484,
+    "rxRow": 9502
+  },
+  {
+    "name": "Rear Camera",
+    "id": 5005,
+    "requestCan": "7A2",
+    "responseCan": "7AA",
+    "txExt": null,
+    "rxExt": null,
+    "calibrations": [
+      "867BF0A04101"
+    ],
+    "txRow": 9741,
+    "rxRow": 9759
+  },
+  {
+    "name": "Air Conditioner",
+    "id": 450,
+    "requestCan": "7C4",
+    "responseCan": "7CC",
+    "txExt": null,
+    "rxExt": null,
+    "calibrations": [
+      "8865F0A150A0"
+    ],
+    "txRow": 10405,
+    "rxRow": 10423
+  },
+  {
+    "name": "SRS Airbag",
+    "id": 444,
+    "requestCan": "780",
+    "responseCan": "788",
+    "txExt": null,
+    "rxExt": null,
+    "calibrations": [
+      "8917F0A27000",
+      "8AA110A12100"
+    ],
+    "txRow": 10594,
+    "rxRow": 10612
+  },
+  {
+    "name": "Main Body",
+    "id": 449,
+    "requestCan": "750",
+    "responseCan": "758",
+    "txExt": 64,
+    "rxExt": 64,
+    "calibrations": [
+      "8922F1609200"
+    ],
+    "txRow": 10836,
+    "rxRow": 10855
+  },
+  {
+    "name": "Central Gateway",
+    "id": 443,
+    "requestCan": "750",
+    "responseCan": "758",
+    "txExt": 95,
+    "rxExt": 95,
+    "calibrations": [
+      "8911F0A09000"
+    ],
+    "txRow": 11216,
+    "rxRow": 11235
+  },
+  {
+    "name": "Combination Meter",
+    "id": 409,
+    "requestCan": "7C0",
+    "responseCan": "7C8",
+    "txExt": null,
+    "rxExt": null,
+    "calibrations": [
+      "8381G0A28200"
+    ],
+    "txRow": 11741,
+    "rxRow": 11759
+  },
+  {
+    "name": "Clearance Warning",
+    "id": 438,
+    "requestCan": "750",
+    "responseCan": "758",
+    "txExt": 103,
+    "rxExt": 103,
+    "calibrations": [
+      "8934F0A02100"
+    ],
+    "txRow": 12003,
+    "rxRow": 12022
+  },
+  {
+    "name": "Entry&Start",
+    "id": 440,
+    "requestCan": "750",
+    "responseCan": "758",
+    "txExt": 181,
+    "rxExt": 181,
+    "calibrations": [
+      "8999FF401000"
+    ],
+    "txRow": 12223,
+    "rxRow": 12242
+  },
+  {
+    "name": "Power Source Control",
+    "id": 454,
+    "requestCan": "750",
+    "responseCan": "758",
+    "txExt": 233,
+    "rxExt": 233,
+    "calibrations": [
+      "8999G0R03000"
+    ],
+    "txRow": 12416,
+    "rxRow": 12435
+  },
+  {
+    "name": "Front Radar Sensor",
+    "id": 429,
+    "requestCan": "750",
+    "responseCan": "758",
+    "txExt": 15,
+    "rxExt": 15,
+    "calibrations": [
+      "8821F4801200"
+    ],
+    "txRow": 12917,
+    "rxRow": 12936
+  },
+  {
+    "name": "Acoustic Vehicle Alerting System",
+    "id": 458,
+    "requestCan": "750",
+    "responseCan": "758",
+    "txExt": 211,
+    "rxExt": 211,
+    "calibrations": [
+      "8657F1603000"
+    ],
+    "txRow": 13125,
+    "rxRow": 13144
+  },
+  {
+    "name": "Power Distribution Box",
+    "id": 475,
+    "requestCan": "750",
+    "responseCan": "758",
+    "txExt": 77,
+    "rxExt": 77,
+    "calibrations": [
+      "8273F0A31000"
+    ],
+    "txRow": 13365,
+    "rxRow": 13384
+  },
+  {
+    "name": "Telematics",
+    "id": 459,
+    "requestCan": "750",
+    "responseCan": "758",
+    "txExt": 199,
+    "rxExt": 199,
+    "calibrations": [
+      "11.888.35.28"
+    ],
+    "txRow": 13593,
+    "rxRow": 13612
+  }
+]

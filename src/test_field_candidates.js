@@ -1,0 +1,14 @@
+const fs = require('fs'), vm = require('vm'), assert = require('assert');
+const code = fs.readFileSync('src/cmd/app/field_tools.js', 'utf8');
+const context = vm.createContext({});
+vm.runInContext(code, context);
+const evaluate = expression => vm.runInContext(expression, context);
+const points = [{time:0,raw:100},{time:1000,raw:200},{time:2000,raw:300}];
+context.points = points;
+context.responses = points.map(p => ({time:p.time,did:'1234',bytes:[p.raw >> 8,p.raw & 255]}));
+assert.equal(evaluate('fieldCandidates(points,responses).length'), 1);
+context.responses[2].bytes[1]++;
+assert.equal(evaluate('fieldCandidates(points,responses).length'), 0);
+context.responses = points.map(p => ({time:p.time,did:'1234',bytes:[p.raw >> 8,p.raw & 255,p.raw >> 8,p.raw & 255]}));
+assert.ok(evaluate('fieldCandidates(points,responses).length') > 1);
+console.log('known, conflicting and ambiguous field scenarios passed');

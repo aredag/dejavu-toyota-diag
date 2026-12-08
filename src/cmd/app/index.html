@@ -1,0 +1,1154 @@
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>MyToyotaDiagnostics</title><style>
+:root{color-scheme:dark;--bg:#0E131B;--panel:#131D29;--surface:#1D2A3A;--border:#2B3C50;--fg:#e7edf6;--muted:#a3b3c5;--accent:#5297EB;--good:#36B98B;--warn:#E6AD54;--error:#E16A70;--radius:10px;--fast:150ms;--sidebar:245px}*{box-sizing:border-box}body{margin:0;background:var(--bg);font:14px/1.5 'Segoe UI',Arial,sans-serif;color:var(--fg)}aside{width:235px;position:fixed;inset:0 auto 0 0;background:#101723;border-right:1px solid var(--border);padding:24px 14px;overflow:auto}aside h2{margin:0 0 4px;font-size:20px;letter-spacing:-.5px}aside small{color:var(--muted)}nav{margin-top:28px;display:grid;gap:6px}button,input,select{font:inherit;color:var(--fg);background:#1d2a3c;border:1px solid var(--border);padding:9px 12px;border-radius:8px}button{cursor:pointer}button:hover{background:#293e56}button:disabled{opacity:.45;cursor:default}nav button{text-align:left;border-color:transparent;background:none;color:var(--muted)}nav button.active{color:var(--accent);background:#1a2b42}main{margin-left:235px;max-width:1700px;padding:24px 32px}header{display:flex;align-items:center;justify-content:space-between;gap:15px;margin-bottom:22px}h1{font-size:27px;letter-spacing:-.7px;margin:0}h2{font-size:17px;margin:0 0 10px}h3{font-size:14px;margin:0 0 8px}p{color:var(--muted);margin:8px 0}.sub{font-size:12px;color:var(--muted)}.badge{padding:5px 10px;border-radius:20px;background:#233247;color:var(--muted);font-size:12px}.good{color:var(--good)}.warn{color:var(--warn)}.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px}.card{background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:17px;margin-bottom:14px;min-width:0}.metric{font-size:27px;font-weight:600;letter-spacing:-.8px}.metric small{font-size:13px;color:var(--muted);font-weight:400}.table{overflow:auto;max-height:64vh;border:1px solid var(--border);border-radius:9px}table{width:100%;border-collapse:collapse;font-size:13px}th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--border);vertical-align:top}th{position:sticky;top:0;background:#1a2636;color:var(--muted);white-space:nowrap}tbody tr:hover{background:#1b283a}tbody tr.click{cursor:pointer}pre{white-space:pre-wrap;overflow-wrap:anywhere;font:12px/1.5 Consolas,monospace;color:#b5c4d8;max-height:55vh;overflow:auto}.primary{background:#2865a8;border-color:#397dca}.danger{background:#432331;border-color:#754454}.section{margin:16px 0}.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}.cells{display:grid;grid-template-columns:repeat(10,minmax(30px,1fr));gap:6px}.cell{padding:7px 2px;text-align:center;border-radius:5px;background:#19453f;font-size:11px}.cell small{display:block;color:#a2c4bc}.graph{width:100%;height:240px;background:#0d1520;border-radius:8px}.search{min-width:220px;flex:1}.spacer{flex:1}.line{border-top:1px solid var(--border);margin:15px 0}.error{color:var(--warn)}.error-red{color:#f58e91;font-weight:600}a{color:var(--accent)}@media(max-width:800px){aside{position:static;width:100%;padding:12px}nav{display:flex;overflow:auto;margin-top:10px}nav button{white-space:nowrap}main{margin:0;padding:15px}.two{grid-template-columns:1fr}.cells{grid-template-columns:repeat(6,1fr)}}
+.ecu-tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
+.ecu-tile{display:flex;align-items:center;gap:9px;text-align:left;min-height:64px;padding:9px}
+.ecu-tile[aria-pressed=true]{outline:2px solid var(--accent)}
+.ecu-tile small{display:block;opacity:.8;margin-top:3px}
+.ecu-icon{font-size:21px;line-height:1;width:29px;text-align:center;flex-shrink:0}
+
+.nav-section{margin:13px 0 8px}.nav-section>span{display:block;margin:0 8px 5px;font-size:11px;color:var(--muted);letter-spacing:.04em}
+.nav-section button{border:1px solid transparent}.nav-section button[aria-current]{border-color:var(--border)}
+.ecu-route-hint{padding:10px 12px;margin:12px 0;border-left:3px solid var(--warn);background:var(--bg)}.ecu-route-hint a{color:var(--accent)}.row a.button{padding:7px 12px;color:var(--accent);border:1px solid var(--border);border-radius:6px;text-decoration:none}.header-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+fieldset{min-width:0;max-width:100%}fieldset select{max-width:100%}#content{min-width:0}.card{min-width:0}.table{max-width:100%;overflow-x:auto}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.ecu-workspace{display:grid;grid-template-columns:minmax(270px,1.2fr) minmax(270px,1fr);gap:15px;align-items:start;margin-top:12px}
+.ecu-workspace .ecu-tiles{grid-template-columns:repeat(auto-fit,minmax(145px,1fr))}
+.ecu-workspace #ecuDetails{position:sticky;top:10px;max-height:calc(100vh - 28px);overflow:auto;margin:0}
+#ecuBoardSearch,#ecuBoardFilter{margin:0 8px 6px 0}
+@media(max-width:960px){.ecu-workspace{grid-template-columns:1fr}.ecu-workspace #ecuDetails{position:static;max-height:none}}
+@media(max-width:720px){
+ aside{position:static;width:auto;max-height:none;border-right:none;border-bottom:1px solid var(--border);padding:12px}
+ aside nav{display:flex;overflow:auto;gap:12px;padding-bottom:4px}
+ .nav-section{margin:0;flex:0 0 auto}
+ .nav-section button{white-space:nowrap}
+ main{margin-left:0;padding:12px}
+ header{gap:8px;align-items:flex-start;flex-wrap:wrap}
+ .grid{grid-template-columns:minmax(0,1fr)}
+}
+
+#controlHelp{white-space:pre-line;position:fixed;z-index:1000;max-width:min(360px,calc(100vw - 16px));box-sizing:border-box;padding:9px 12px;border:1px solid #637997;border-radius:7px;background:#192639;color:#fff;box-shadow:0 4px 18px #0008;font-size:.875rem;line-height:1.4;pointer-events:none}
+
+/* v0.12 design system */
+body{background:var(--bg)} aside{width:var(--sidebar);background:var(--panel);padding:20px 12px} main{margin-left:var(--sidebar);max-width:none;padding:23px 32px 48px;transition:margin-left var(--fast) ease}
+button,input,select{background:var(--surface);border-color:var(--border);border-radius:8px;transition:background var(--fast) ease,border-color var(--fast) ease,color var(--fast) ease,transform var(--fast) ease}button:hover:not(:disabled){background:#263950;border-color:#426080}button:active:not(:disabled){transform:translateY(1px)}.primary{background:#2762a5;border-color:#377dc7}.danger{background:#44282f;border-color:var(--error)}.error-red{color:var(--error)}.card{background:var(--panel);border:1px solid #1d2a3a;border-radius:var(--radius);padding:16px;margin-bottom:12px}.grid{gap:10px}.table{max-height:none;overflow-x:auto;overflow-y:visible;border:0;border-radius:0}th{position:static;background:var(--surface)}td,th{padding:9px 11px;border-color:#243143}pre{max-height:none;overflow-wrap:anywhere} .ecu-workspace #ecuDetails{position:static;max-height:none;overflow:visible}
+nav{margin-top:20px;gap:0}.nav-section{margin:11px 0 3px}.nav-section>span{text-transform:uppercase;font-size:10px;color:#8ca0b7}.nav-section button{width:100%;padding:7px 10px;display:flex;gap:9px;align-items:center}.nav-section button::before{content:attr(data-icon);width:20px;text-align:center;color:#8ea7c1;flex:none}.nav-label{overflow:hidden;text-overflow:ellipsis}.nav-section button.active{background:#20334b;color:#8fc0ff;border-color:transparent}
+.brand{display:flex;align-items:center;justify-content:space-between;gap:5px}.brand h2{font-size:17px}.brand button{padding:6px 9px}.sidebar-collapsed{--sidebar:68px}.sidebar-collapsed aside{padding:20px 8px}.sidebar-collapsed .brand h2,.sidebar-collapsed aside>small,.sidebar-collapsed .nav-section>span,.sidebar-collapsed .nav-label,.sidebar-collapsed .side-footer{display:none}.sidebar-collapsed .brand{justify-content:center}.sidebar-collapsed nav button{justify-content:center;padding:9px}.sidebar-collapsed .nav-section{margin:5px 0}.sidebar-collapsed .nav-section button::before{width:auto}
+.global-tools{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.global-search{position:relative;width:min(330px,35vw)}.global-search input{width:100%;padding-left:12px}.search-results{position:absolute;z-index:20;top:calc(100% + 5px);left:0;right:0;max-height:min(60vh,450px);overflow:auto;background:var(--panel);border:1px solid var(--border);box-shadow:0 12px 32px #0009;border-radius:10px;padding:5px}.search-results[hidden]{display:none}.search-results button{width:100%;display:block;text-align:left;background:transparent;border:0;padding:8px 10px}.search-results small{display:block;color:var(--muted)}
+.global-status{display:flex;gap:10px;align-items:center;flex-wrap:wrap;background:var(--panel);border:1px solid var(--border);border-radius:10px;padding:9px 12px;margin-bottom:14px}.global-status .status-dot{width:8px;height:8px;border-radius:50%;background:var(--muted)}.global-status .status-dot.live{background:var(--good)}.global-status button{margin-left:auto;padding:6px 11px}.global-status #globalConnect{margin-left:0}.source-strip{display:flex;align-items:center;gap:8px;flex-wrap:wrap;color:var(--muted);font-size:12px;margin:0 0 12px}.mode-label{font-size:10px;letter-spacing:.08em;padding:3px 8px;border-radius:20px;color:#b9d7ff;background:#203851}.mode-label.simulation,.mode-label.research{color:#e6c491;background:#3b3025}.mode-label.live{color:#8be4c2;background:#193b32}
+#pageHelp{padding:10px 14px}summary{cursor:pointer}#overviewMetrics .card{margin-bottom:0}.dashboard-hero{display:flex;justify-content:space-between;gap:18px;align-items:flex-start;flex-wrap:wrap}.dashboard-hero h2{font-size:22px}.dashboard-actions{display:flex;gap:8px;flex-wrap:wrap}.dashboard-value{font-size:26px;line-height:1.2;font-weight:600;margin:8px 0}.dashboard-meta{font-size:12px;color:var(--muted)}.metric-card{min-height:120px}.cell{background:#253649;color:var(--fg)}.cell small{color:#a9bed2}.stats-panel{margin-top:12px}.stats-panel .grid{margin-top:12px}.badge{background:var(--surface)}
+dialog{background:var(--panel);color:var(--fg);border:1px solid var(--border);border-radius:var(--radius)}dialog::backdrop{background:#000a}#controlHelp{background:var(--surface);border-color:#5b718c;border-radius:9px;max-width:min(400px,calc(100vw - 16px));font-size:13px;line-height:1.5}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important}}
+@media(max-width:960px){main{padding:18px}.global-search{width:240px}}
+@media(max-width:720px){aside{width:auto}main{margin-left:0}.sidebar-collapsed aside>small{display:block}.sidebar-collapsed .nav-label,.sidebar-collapsed .nav-section>span{display:inline}.sidebar-collapsed .side-footer{display:block}.sidebar-collapsed nav{display:none}.global-search{width:100%}.global-tools{width:100%}.global-status button{margin-left:0}}
+.soc-gauge{height:9px;background:var(--surface);border-radius:9px;overflow:hidden}.soc-gauge span{display:block;height:100%;background:var(--accent)}.heat-cell{background:color-mix(in srgb,var(--accent) var(--heat),#1D2A3A);min-width:0;padding:6px 2px}.heat-cell:hover{outline:1px solid var(--accent)}#replayMultiChoices label{padding:5px 8px;border-radius:8px;background:var(--surface)}
+.engineering-tabs button[aria-pressed=true]{border-color:var(--accent);color:var(--accent)}.hex-view code{white-space:nowrap}.hex-byte{padding:2px 3px;border:0;background:transparent;border-radius:3px;font:12px Consolas,monospace}.hex-byte.selected{background:var(--accent);color:#07101b}.hex-view td{vertical-align:top}#ecuEngineeringList .ecu-tile{display:block}.engineering-tabs{margin-bottom:12px}
+</style></head><body><aside><div class="brand"><h2>MyToyota<span style="color:var(--accent)">Diagnostics</span></h2><button id="sidebarToggle" type="button" aria-label="Свернуть боковое меню" title="Свернуть или развернуть меню. Выбор сохраняется между запусками.">☰</button></div><small>FAW Corolla Cross HEV • 2026</small><nav id="nav"></nav><div class="side-footer"><div class="line"></div><div class="sub">PORTABLE • v0.17.0-dev1<br>READ ONLY<br>ECU writing is disabled<br>Author: Andrei</div><p><button id="exit">Выход из приложения</button></p></div></aside><main><header><div><h1 id="title">Обзор</h1><div class="sub" id="subtitle">Локальная диагностика</div></div><div class="global-tools"><div class="global-search"><input id="globalSearch" type="search" autocomplete="off" placeholder="Поиск блоков, параметров и разделов" aria-label="Глобальный поиск" aria-controls="globalResults" aria-expanded="false"><div id="globalResults" class="search-results" hidden></div></div><button id="fullscreen" type="button">На весь экран</button></div></header><div class="global-status" aria-label="Подключение и запись"><span id="statusDot" class="status-dot"></span><strong id="conn">Отключено</strong><span class="sub" id="globalRecord">Запись не ведётся</span><button id="globalRecording" type="button" disabled title="Начинает или останавливает локальную запись уже подключённого сеанса. Без подключения кнопка недоступна.">Начать запись</button><button id="globalConnect" type="button" title="Открывает проверку подключения, чтение и управление записью. Само по себе ничего не запускает.">Подключение и запись →</button></div><div class="source-strip"><span id="modeLabel" class="mode-label">ARCHIVE</span><span id="sourceLabel"></span></div><details id="pageHelp" class="card"><summary>Что показывает этот раздел?</summary><p id="pageHelpText"></p><p><strong>Словарь:</strong> ECU — электронный блок автомобиля; Health Check — сохранённый отчёт о проверке блоков; Data List — записанные значения датчиков; GTSE — архив данных GTS+, GTSR — журнал обмена; OBD-II — стандартное чтение данных двигателя; VIN — идентификационный номер автомобиля.</p></details><div id="notice" class="error"></div><div id="content">Загрузка…</div></main><script src="locale.js"></script><script src="field_tools.js"></script><script src="dashboards.js"></script><script src="engineering.js"></script><script src="connection.js"></script><script>
+const $=x=>document.getElementById(x), esc=x=>String(x??'—').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m])), fmt=(x,d=2)=>Number.isFinite(Number(x))&&x!==null&&x!==''?Number(x).toFixed(d):'—';let state={},link={},tab='Обзор',record=null,data=null,selected='',did=null,watch=false,watchTimer=null, busy=false, lastLinkRender='';const tabs=['Обзор','Данные автомобиля','Блоки автомобиля','ECU Explorer','Покрытие ECU','Симулятор Health Check','Health Check Cache','Data List','Поиск параметров','Engine / Hybrid','HV Battery','DID Explorer','DDB Explorer','Каталог сигналов','Каталог Toyota','Анализ HEX','GTS+ / Import','Первое подключение','Следующая проверка','J2534 / Live','Toyota Live','История','Recording Replay','Журнал и проверка','Настройки','Connection Manager',...debugTabs];
+const api=async(path,opt={})=>{const r=await fetch('api/'+path,opt);if(!r.ok)throw Error(await r.text());return r.json()},post=(p,b)=>api(p,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b)}),notice=(s='')=>$('notice').textContent=s, err=e=>notice(e.message||e), dataRecords=()=> (state.records||[]).filter(x=>x.function==='DataList'&&x.vin===state.catalog?.['vehicle-profile']?.vin), hc=()=>state.catalog?.['health-check-2026-12-05']||{}, date=r=>{let d=r.date||{};return [d.year,d.month,d.day].map((v,i)=>String(v??'—').padStart(i?2:4,'0')).join('-')+' '+[d.hour,d.minute,d.second].map(v=>String(v??'—').padStart(2,'0')).join(':')}, metric=(label,value,unit='')=>`<div class="card"><div class="sub">${esc(label)}</div><div class="metric">${esc(value)} <small>${esc(unit)}</small></div></div>`,table=(heads,rows)=>`<div class="table"><table><thead><tr>${heads.map(x=>`<th>${esc(x)}</th>`).join('')}</tr></thead><tbody>${rows.join('')}</tbody></table></div>`,tr=(cells,attr='')=>`<tr ${attr}>${cells.map(x=>`<td>${x}</td>`).join('')}</tr>`,textrow=a=>tr(a.map(esc));
+let pendingReplay,pendingHealth,pendingSignalSearch,pendingEngineeringReport,pendingEngineeringECU;
+async function renderSessionHistory(){
+ const panel=$('allSessions');
+ panel.innerHTML='<h2>История сессий</h2><div class="row"><input class="search" id="historyFilter" placeholder="Поиск по источнику или ECU"><input type="file" id="healthFile" accept=".json"><button id="healthImport">Импорт Health Check</button></div><p id="historyStatus" aria-live="polite"></p><div id="historyRows"></div>';
+ const filter=$('historyFilter'), rows=$('historyRows'), status=$('historyStatus'), button=$('healthImport');
+ let sources=[];
+ const draw=()=>{
+  const saved=(state.records||[]).map(r=>({kind:'GTSE',time:date(r),name:r.source,ecu:r.ecu?.ecuName,id:r.id,fn:r.function}));
+  const matches=[...saved,...sources].filter(x=>Object.values(x).join(' ').toLowerCase().includes(filter.value.toLowerCase()));
+  rows.innerHTML=table(['Источник','Время записи','Файл','ECU / тип','Открыть'],matches.map((x,i)=>tr([
+   esc(x.kind),esc(x.time),esc(x.name),esc(x.ecu||x.fn||(x.ecuCount==null?'':x.ecuCount+' ECU')), '<button data-session="'+i+'">Открыть</button>'
+  ])));
+  rows.querySelectorAll('[data-session]').forEach(b=>b.onclick=async()=>{
+   const x=matches[+b.dataset.session];
+   if(x.kind==='GTSE'&&x.fn==='DataList'){selected=x.id;await switchTab('Data List')}
+   else if(x.kind==='GTSR'){const target=$('reportPanels')?.querySelector('select');if(target){target.value=x.name;target.onchange();target.scrollIntoView({block:'center'})}}
+   else if(x.kind==='J2534'){pendingReplay=x.name;await switchTab('Recording Replay')}
+   else if(x.kind==='Health Check'){pendingHealth='health-record?name='+encodeURIComponent(x.id);await switchTab('Health Check Cache')}
+   else if(x.fn==='HealthCheck'){await switchTab('ECU Explorer');const target=$('ecuSource');if(target){target.value=x.id;target.onchange()}}
+   else{download(x.name+'.json',JSON.stringify(await api('record?id='+encodeURIComponent(x.id)),null,2))}
+  });
+ };
+ filter.oninput=draw;
+ const reload=async()=>{const next=await api('session-sources');if(!panel.isConnected)return;sources=next;draw()};
+ button.onclick=async()=>{
+  const file=$('healthFile').files[0];if(!file)return;
+  button.disabled=true;
+  try{await api('health-import',{method:'POST',body:file});await reload();status.textContent='Health Check сохранён.'}
+  catch(e){status.textContent=e.message}finally{button.disabled=false}
+ };
+ draw();
+ try{await reload()}catch(e){status.textContent=e.message}
+}
+function drawComparisonGraph(canvas,records,labels=['Первая запись','Вторая запись']){
+ const colors=['#60a5fa','#fbbf24'];
+ let min=Infinity,max=-Infinity,last=0;
+ const series=records.map(r=>{
+  const points=r.samples.filter(p=>String(p.data??'').trim()&&Number.isFinite(Number(p.data))&&Number.isFinite(Number(p.recordTime)));
+  const start=Number(points[0]?.recordTime);
+  return points.map(p=>{
+   const x=Number(p.recordTime)-start,y=Number(p.data);
+   min=Math.min(min,y);max=Math.max(max,y);last=Math.max(last,x);
+   return {x,y};
+  });
+ });
+ canvas.hidden=!Number.isFinite(min);
+ if(canvas.hidden)return;
+ const w=Math.max(240,canvas.clientWidth),h=200,scale=devicePixelRatio;
+ canvas.width=w*scale;canvas.height=h*scale;
+ const ctx=canvas.getContext('2d');
+ ctx.scale(scale,scale);
+ ctx.fillStyle='#0d1520';ctx.fillRect(0,0,w,h);
+ ctx.font='12px Segoe UI';
+ ctx.fillStyle='#b7cadf';
+ ctx.fillText(Number(max.toPrecision(6)).toString(),6,19);ctx.fillText(Number(min.toPrecision(6)).toString(),6,h-27);
+ ctx.fillText('0 мс',56,h-7);ctx.fillText(last+' мс',Math.max(58,w-78),h-7);
+ series.forEach((points,i)=>{
+  ctx.strokeStyle=ctx.fillStyle=colors[i];
+  ctx.fillText(labels[i],w-136,14+i*15);
+  ctx.beginPath();
+  points.forEach(({x,y},index)=>{
+   const px=56+x/(last||1)*(w-70),py=max===min?h/2:18+(max-y)/(max-min)*(h-49);
+   if(index===0){ctx.moveTo(px,py);ctx.fillRect(px-2,py-2,4,4)}else ctx.lineTo(px,py);
+  });
+  ctx.lineWidth=1.5;ctx.stroke();
+ });
+}
+function renderCompare(){
+ const panel=$('signalCompare');
+ const records=dataRecords();
+ panel.innerHTML='<h2>Сравнение Data List</h2><div class="row"><select aria-label="Первая сессия"></select><select aria-label="Вторая сессия"></select><button>Сопоставить</button></div><p aria-live="polite"></p><div class="row"><select aria-label="Параметр" disabled></select><button disabled>CSV</button><button disabled>JSON</button></div><div class="grid"></div>';
+ const [left,right,signal]=panel.querySelectorAll('select'), [compare,csvButton,jsonButton]=panel.querySelectorAll('button');
+ const status=panel.querySelector('p'), view=panel.querySelector('.grid');
+ const graph=document.createElement('canvas');graph.className='graph';graph.hidden=true;graph.setAttribute('aria-label','График двух записей');panel.append(graph);
+ let generation=0;
+ for(const select of [left,right])for(const r of records)select.add(new Option(r.ecu?.ecuName+' · '+date(r),r.id));
+ const invalidate=()=>{generation++;signal.disabled=csvButton.disabled=jsonButton.disabled=true;signal.replaceChildren();view.replaceChildren();status.textContent='';graph.hidden=true};
+ left.onchange=right.onchange=invalidate;
+ compare.disabled=records.length<2;
+ compare.onclick=async()=>{
+  invalidate();
+  if(left.value===right.value){status.textContent='Выберите две разные записи.';return}
+  const stamp=generation, a=left.value, b=right.value;
+  try{
+   const params=await api('compare-signals?left='+encodeURIComponent(a)+'&right='+encodeURIComponent(b));
+   if(stamp!==generation||!panel.isConnected)return;
+   if(!params.length){status.textContent='Для выбранных записей нет общих параметров одного ECU.';return}
+   const pair=await Promise.all([a,b].map(id=>api('record?id='+encodeURIComponent(id))));
+   if(stamp!==generation||!panel.isConnected)return;
+   for(const [i,item] of params.entries())signal.add(new Option(item.name+' · '+(item.unit||''),i));
+   signal.disabled=false;
+   status.textContent='Совпали ECU, ID, название и единица. Значения из сохранённых записей.';
+   signal.onchange=()=>{
+    const item=params[+signal.value];
+    const result=pair.map(x=>{
+     const samples=x.data?.signalDataList?.find(s=>s.signalId===item.id)?.dataList||[];
+     return {source:x.record.source,time:date(x.record),samples};
+    });
+    view.innerHTML=result.map(x=>{
+     const nums=x.samples.map(v=>String(v.data??'').trim()===''?NaN:Number(v.data)).filter(Number.isFinite);
+     let min=Infinity,max=-Infinity;for(const n of nums){min=Math.min(n,min);max=Math.max(n,max)}
+     return '<div class="card"><strong>'+esc(x.time)+'</strong><p>'+esc(x.source)+'</p><p>'+esc(nums.length+' числовых точек · min '+(nums.length?min:'—')+' · max '+(nums.length?max:'—'))+'</p></div>';
+    }).join('');
+    drawComparisonGraph(graph,result);
+    const safe=v=>csv(typeof v==='string'&&/^[=+@-]/.test(v)&&!Number.isFinite(Number(v))?"'"+v:v);
+    csvButton.onclick=()=>download('signal-comparison.csv','source,time,recordTime,value,unit\\r\\n'+result.flatMap(x=>x.samples.map(v=>[x.source,x.time,v.recordTime,v.data,item.unit].map(safe).join(','))).join('\\r\\n'));
+    jsonButton.onclick=()=>download('signal-comparison.json',JSON.stringify({parameter:item,records:result},null,2));
+    csvButton.disabled=jsonButton.disabled=false;
+   };
+   signal.onchange();
+  }catch(e){if(stamp===generation)status.textContent=e.message}
+ };
+}
+async function renderDrivers(){
+ const panel=$('driverRegistry');
+ try{
+  const result=await api('drivers');
+  if(!panel.isConnected)return;
+  const usable=result.drivers.filter(d=>d.status==='PE открыт'&&['x86','x64'].includes(d.architecture));
+  const selected=result.selected||{};
+  panel.innerHTML='<div class="row"><label>J2534 адаптер <select id="j2534Selection"><option value="">Автоматически · Autel x86 в приоритете, иначе первый зарегистрированный</option>'+usable.map(d=>'<option value="'+esc(d.path)+'" '+(selected.explicit&&d.path===selected.path?'selected':'')+'>'+esc(d.name+' · '+d.view+' · '+d.architecture+' · совместимость не доказана')+'</option>').join('')+'</select></label><button id="j2534Save">Сохранить выбор</button><button id="j2534AutoProbe">Проверить драйверы по очереди</button></div><p id="j2534SelectionStatus" aria-live="polite">'+esc(selected.explicit?'Выбран '+selected.name+' · '+selected.architecture+'; аппаратная совместимость требует Probe.':'Автоматический выбор: Autel x86, иначе первый зарегистрированный x86/x64.')+'</p><p>Автопроверка по очереди выполняет только J2534 Probe: открытие VCI и чтение версий, без Connect к автомобилю и без запросов ECU. DLL не копируются в EXE и не запускаются, если отсутствуют в J2534 registry либо их PE-архитектура не подтверждена.</p><p>Фильтр registry и проверка PE подтверждают только наличие DLL и архитектуру. При несовпадении x86/x64 приложение не загружает библиотеку. Произвольные DLL не разрешены.</p>'+table(['Представление','Драйвер','Производитель','DLL','Архитектура','Проверка'],result.drivers.map(d=>textrow([d.view,d.name,d.vendor,d.path,d.architecture,d.status])))+
+   result.issues.map(d=>'<p>'+esc([d.view,d.path,d.detail].filter(Boolean).join(' · '))+'</p>').join('');
+  $('j2534Save').onclick=async()=>{const button=$('j2534Save'),status=$('j2534SelectionStatus');button.disabled=true;try{const saved=await post('driver-selection',{path:$('j2534Selection').value});status.textContent=saved.selected.explicit?'Сохранён '+saved.selected.name+' · '+saved.selected.architecture+'. Перед работой выполните Probe.':'Возвращён автоматический выбор драйвера.'}catch(e){status.textContent=e.message}finally{button.disabled=false}};
+  $('j2534AutoProbe').onclick=async()=>{const button=$('j2534AutoProbe'),status=$('j2534SelectionStatus');button.disabled=true;$('j2534Save').disabled=true;try{if(!usable.length)throw Error('Не найдено зарегистрированных J2534 DLL с проверенной PE архитектурой. Установите оригинальный драйвер адаптера.');const previous=(await api('link')).state;if(!['Offline','Probe complete'].includes(previous))throw Error('Сначала остановите текущий сеанс.');let winner=null;for(const d of usable){status.textContent='Probe · '+d.name+' · '+d.architecture+'…';await post('driver-selection',{path:d.path});const before=await api('link');const baseline=(before.events||[]).length;await post('action',{action:'probe'});const deadline=Date.now()+15000;let outcome='timeout';while(Date.now()<deadline){await new Promise(resolve=>setTimeout(resolve,250));const view=await api('link'),events=view.events||[],fresh=events.slice(baseline);const started=fresh.some(e=>e.event==='connection'&&e.message==='Worker started'&&e.mode==='probe');if(started&&view.state==='Probe complete'&&view.probe?.status==='complete'){outcome='success';winner=d;break}if(fresh.some(e=>e.event==='error')||(started&&view.probe?.status==='failed')){outcome='failed';break}}if(outcome==='success')break;if(outcome==='timeout'){try{await post('action',{action:'stop'})}catch{}status.textContent='Probe тайм-аут · остановка worker…';const stopDeadline=Date.now()+3000;while(Date.now()<stopDeadline){const v=await api('link');if(['Offline','Probe complete'].includes(v.state))break;await new Promise(resolve=>setTimeout(resolve,150))}}}if(winner){$('j2534Selection').value=winner.path;status.textContent='Probe прошёл: '+winner.name+' · '+winner.architecture+'. Это подтверждает только открытие VCI и чтение версий, не связь с автомобилем.'}else{await post('driver-selection',{path:''});$('j2534Selection').value='';status.textContent='Ни один зарегистрированный драйвер не прошёл Probe. Возвращён автоматический выбор; смотрите журнал ошибок.'}}catch(e){status.textContent=e.message}finally{button.disabled=false;$('j2534Save').disabled=false}};
+ }catch(e){if(panel.isConnected)panel.textContent=e.message}
+}
+function renderAdapterCapabilities(){const panel=$('adapterCapabilities'),catalog=state.catalog?.['adapter-capabilities'];if(!panel)return;if(!catalog){panel.textContent='Capability registry недоступен.';return}panel.innerHTML='<p>'+esc(catalog.policy||'')+'</p>'+table(['Адаптер / API','Архитектура','Discovery','DLL / backend','Fixture','Hardware','Машина','Статус'],(catalog.adapters||[]).map(x=>textrow([x.displayName,x.api+' · '+x.architecture,x.discovery,x.dllInspection,x.fixture,x.hardware,x.vehicleApplicability,x.status])))}async function renderGTSR(){
+ const panel=$('gtsrReports');
+ panel.innerHTML='<h2>Сравнение GTSR</h2><div class="row"><input type="file" accept=".gtsr" id="reportFile"><button id="reportImport">Импорт GTSR</button></div><p id="reportStatus" aria-live="polite"></p><div id="reportPanels" class="grid"></div>';
+ const status=$('reportStatus'), input=$('reportFile'), button=$('reportImport');
+ const sides=Array.from({length:2},(_,i)=>{
+  const box=document.createElement('section');
+  box.innerHTML='<select aria-label="'+(i===0?'Первый отчёт':'Второй отчёт')+'"></select> <button disabled>JSON</button><div></div>';
+  $('reportPanels').append(box);
+  const select=box.querySelector('select'), content=box.querySelector('div'), exportBtn=box.querySelector('button');
+  let revision=0;
+  select.onchange=async()=>{
+   const current=++revision, name=select.value;
+   content.textContent='';exportBtn.disabled=true;exportBtn.onclick=null;
+   if(!name)return;
+   try{
+    const logs=await api('gtsr?name='+encodeURIComponent(name));
+    if(current!==revision||!panel.isConnected)return;
+    exportBtn.onclick=()=>download(name+'.json',JSON.stringify({name,logs},null,2));exportBtn.disabled=false;
+    if(!logs.length){content.textContent='В отчёте нет журнала связи.';return}
+    const summary=logs.map(log=>[log.name,log.rows,log.status.ERR_NOT_UNIQUE||0,log.status.ERR_DEVICE_NOT_CONNECTED||0,log.omitted]);
+    const events=logs.flatMap(log=>log.events.map(e=>[e.clock,e.status,e.precedingDID?.detail,e.precedingDID?.clock,e.precedingDID?.startOfMessageClock]));
+    content.innerHTML=table(['Журнал','Строки','ERR_NOT_UNIQUE','ERR_DEVICE_NOT_CONNECTED','Событий скрыто'],summary.map(textrow))+
+      table(['Время','Статус','Предыдущий DID','Запрос','START_OF_MESSAGE'],events.map(textrow));
+   }catch(e){if(current===revision&&panel.isConnected)content.textContent=e.message}
+  };
+  return select;
+ });
+ const refresh=async()=>{
+  const names=await api('gtsr');
+  for(const select of sides){
+   const saved=select.value;
+   select.replaceChildren(new Option('Выберите GTSR',''),...names.map(name=>new Option(name,name)));
+   select.value=saved;
+  }
+ };
+ button.onclick=async()=>{
+  if(!input.files.length)return;
+  button.disabled=true;
+  try{
+   const result=await api('gtsr-import',{method:'POST',body:input.files[0]});
+   if(!panel.isConnected)return;
+   await refresh();
+   sides[0].value=result.name;
+   sides[0].onchange();
+   status.textContent='Отчёт сохранён';
+  }catch(e){status.textContent=e.message}
+  finally{button.disabled=false}
+ };
+ try{await refresh();if(pendingEngineeringReport){sides[0].value=pendingEngineeringReport;pendingEngineeringReport=undefined;if(sides[0].value)sides[0].onchange()}}catch(e){status.textContent=e.message}
+}
+function renderHealthSimulator(c){
+ const panel=document.createElement('div');
+ panel.className='card';
+ panel.innerHTML='<h2>Тестовый Health Check</h2><p class="warn">Симуляция. Диагностические значения тестовые, из каталога взяты названия блоков.</p>'+
+  '<div class="row"><label>Сценарий <select><option value="all">Все блоки отвечают</option><option value="mixed">DTC, тайм-ауты и ошибки</option></select></label>'+
+  '<button id="simRun" class="primary">Запустить симуляцию</button><button id="simExport" disabled>Экспорт JSON</button></div>'+
+  '<p aria-live="polite" id="simStatus"></p><div id="simResults"></div>';
+ c.replaceChildren(panel);
+ const scenario=panel.querySelector('select'), run=$('simRun'), exportBtn=$('simExport'), status=$('simStatus'), results=$('simResults');
+ const labels={answered:'Ответил',timeout:'Тайм-аут',unsupported:'Не поддерживается',error:'Ошибка чтения'};
+ let result;
+ const reset=()=>{result=null;exportBtn.disabled=true;results.replaceChildren();status.textContent=''};
+ scenario.onchange=reset;
+ run.onclick=async()=>{
+  reset();const id=scenario.value;
+  run.disabled=scenario.disabled=true;
+  status.textContent='Подготовка тестового отчёта…';
+  try{
+   const v=await api('health-simulator?scenario='+encodeURIComponent(id));
+   if(!panel.isConnected)return;
+   result=v;
+   status.textContent='Симуляция · '+v.ecus.length+' ECU · ответили '+v.totals.answered+' · тайм-ауты '+v.totals.timeout+' · не поддерживается '+v.totals.unsupported+' · ошибки '+v.totals.error;
+   results.innerHTML=table(['Блок','Результат','Калибровка','Задержка, мс','DTC','Данные'],v.ecus.map((e,i)=>tr([
+    esc(e.name),esc(labels[e.state]),esc(e.calibration),esc(e.latencyMs),esc(e.dtcs?.length),
+    e.data||e.dtcs?.length?'<button data-sim-index="'+i+'">Подробности</button>':'—'
+   ])))+'<pre id="simDetails"></pre>';
+   results.querySelectorAll('[data-sim-index]').forEach(button=>button.onclick=()=>{
+    const ecu=v.ecus[+button.dataset.simIndex];
+    $('simDetails').textContent=JSON.stringify({synthetic:true,ecu},null,2);
+   });
+   exportBtn.disabled=false;
+  }catch(e){if(panel.isConnected)status.textContent=e.message}
+  finally{run.disabled=scenario.disabled=false}
+ };
+ exportBtn.onclick=()=>{if(result)download('simulation-health-check-'+result.scenario+'.json',JSON.stringify(result,null,2))};
+}
+let activeECUBoard;
+const ecuIcon=name=>{
+ if(/battery|power|generator/i.test(name))return '⚡';
+ if(/engine|hybrid/i.test(name))return '⚙';
+ if(/camera|monitoring/i.test(name))return '▣';
+ if(/brake|steering|emps/i.test(name))return '◉';
+ if(/radar|warning|monitor/i.test(name))return '◈';
+ if(/airbag/i.test(name))return '⛨';
+ if(/navigation|telematics/i.test(name))return '⌖';
+ if(/air conditioner/i.test(name))return '❄';
+ return '▦';
+};
+function candidateResultsTable(events){
+ const states={confirmed:'Блок подтверждён',unidentified:'Адрес ответил, блок не опознан',timeout:'Нет ответа',skipped:'Пропущен: нет подтверждённого чтения',negative:'ECU отказал',error:'Ошибка канала или драйвера'};
+ const ext=n=>n==null?'':' / '+Number(n).toString(16).toUpperCase().padStart(2,'0');
+ return table(['№','CAN запрос → ответ','Запрос','Результат','Подробности'],events.map(e=>textrow([
+  e.order,'0x'+e.requestCAN+ext(e.txExt)+' → 0x'+e.responseCAN+ext(e.rxExt),e.service||'—',states[e.state]||e.state,
+  e.detail||e.matchedCalibrations?.join(', ')||e.nrc||e.hex||'—'
+ ])));
+}
+function updateECUBoardLive(){
+ const data=activeECUBoard;
+ if(!data?.panel.isConnected||!data.selected)return;
+ const button=data.panel.querySelector('#ecuIdentify'), status=data.panel.querySelector('#ecuIdentityStatus');
+ const mode='ecu:'+data.selected.id;
+ const planMode='ecu-check:'+data.selected.id, planBtn=data.panel.querySelector('#ecuCheck'), planResult=data.panel.querySelector('#ecuCheckResults');
+ const workerBusy=['Connecting','Connected','Reconnecting','Probing','Disconnecting'].includes(link.state);
+ if(planBtn)planBtn.disabled=workerBusy||planBtn.dataset.pending==='yes';
+ if(planResult&&link.mode===planMode){
+  const events=link.events||[],start=events.findLastIndex(e=>e.event==='connection'&&e.message==='Worker started'&&e.mode===planMode);
+  const results=start<0?[]:events.slice(start).filter(e=>e.event==='ecu_candidate'&&e.ecuId===data.selected.id);
+  if(results.length)planResult.innerHTML=candidateResultsTable(results);
+  else if(link.last)planResult.textContent=link.last;
+  else if(workerBusy)planResult.textContent='Проверка…';
+ }
+
+ if(!button||!status)return;
+ const busy=['Connecting','Connected','Reconnecting','Probing','Disconnecting'].includes(link.state);
+ button.disabled=busy||button.dataset.pending==='yes';
+ const related=(link.events||[]).findLast(x=>x.event==='toyota_frame'&&x.ecuId===data.selected.id);
+ if(link.mode===mode&&(busy||link.last)){
+  status.textContent=[link.state,link.last].filter(Boolean).join(' · ');
+ }else if(related){
+  const ids=related.matchedCalibrations||[];
+  status.textContent=[related.time,related.state==='reply'?(ids.length?'Калибровка совпала: '+ids.join(', '):'Получен ответ F181, совпадения со снимком нет'):related.state==='negative'?'ECU вернул NRC '+related.nrc:'Ответ не получен',related.hex?'HEX '+related.hex:null].filter(Boolean).join(' · ');
+ }
+}
+async function renderECUBoard(c){
+ const panel=document.createElement('div');panel.className='card';c.replaceChildren(panel);
+ panel.innerHTML='<h2>Блоки автомобиля</h2><p id="ecuBoardCount">Чтение Health Check…</p><input id="ecuBoardSearch" placeholder="Имя, ECU ID или CAN" aria-label="Найти блок"><select id="ecuBoardFilter" aria-label="Фильтр блоков"><option value="">Все блоки</option><option value="route">Есть CAN-маршрут</option><option value="data">Есть Data List</option><option value="offline">Нет ответа в отчёте</option></select><div class="ecu-workspace"><div class="ecu-tiles" id="ecuTiles"></div><section class="card" id="ecuDetails" aria-label="Данные выбранного блока"></section></div>';
+ const board={panel,selected:null};activeECUBoard=board;
+ const tiles=$('ecuTiles'),details=$('ecuDetails'),q=$('ecuBoardSearch'),filter=$('ecuBoardFilter');
+ try{
+  const [snapshot,mapping]=await Promise.all([api('coverage'),api('ecu-routes')]);if(!panel.isConnected)return;
+  const routes=new Map(mapping.routes.map(r=>[r.id,r])), hints=new Map((mapping.hypotheses?.candidates||[]).map(r=>[r.id,r]));
+  function draw(){
+   tiles.replaceChildren();
+   const search=q.value.trim().toLowerCase().replaceAll('0x','');
+   const found=snapshot.ecus.filter(e=>{
+    const r=routes.get(e.id),match=[e.name,e.id,r?.requestCan,r?.responseCan,hints.get(e.id)?.address].join(' ').toLowerCase().includes(search);
+    const pass={route:!!r,data:e.dataLists>0,offline:e.connected===false};
+    return match&&(!filter.value||pass[filter.value]);
+   });
+   for(const ecu of found){
+    const btn=document.createElement('button');btn.className='ecu-tile';
+    btn.setAttribute('aria-pressed',String(board.selected===ecu));
+    const badge=ecu.connected===true?'Ответил в Health Check':ecu.connected===false?'Нет ответа в Health Check':'Нет статуса';
+    const extra=routes.has(ecu.id)?' · CAN ✓':hints.has(ecu.id)?' · кандидат CAN':'';
+    btn.innerHTML='<span class="ecu-icon" aria-hidden="true">'+ecuIcon(ecu.name)+'</span><span>'+esc(ecu.name)+'<small>'+esc(badge+extra)+'</small></span>';
+    btn.onclick=()=>{board.selected=ecu;tiles.querySelector('[aria-pressed=true]')?.setAttribute('aria-pressed','false');btn.setAttribute('aria-pressed','true');show(ecu);if(innerWidth<960)details.scrollIntoView({block:'nearest'})};tiles.append(btn);
+   }
+   if(!found.length)tiles.textContent='Блоки не найдены.';
+  }
+  function show(ecu){
+   const route=routes.get(ecu.id), hint=hints.get(ecu.id), records=dataRecords().filter(r=>r.ecu?.ecuId===ecu.id&&r.ecu?.ecuName===ecu.name);
+   const hex=x=>x==null?'':' / '+x.toString(16).toUpperCase().padStart(2,'0');
+   details.innerHTML='<h3>'+esc(ecu.name)+'</h3>'+table(['Поле','Значение'],[
+    ['ECU ID',ecu.id],['Шина в Health Check',ecu.bus],['DTC в сохранённом отчёте',ecu.dtc],['Калибровки Health Check',ecu.calibrations.join(', ')||'—'],
+    ['Маршрут CAN',route?'0x'+route.requestCan+hex(route.txExt)+' → 0x'+route.responseCan+hex(route.rxExt):'Связь с CAN-адресом пока не подтверждена'],
+    ['Доказательство',route?mapping.source+' · строки '+route.txRow+' → '+route.rxRow:null]
+   ].map(textrow))+(hint&&!route?'<div class="ecu-route-hint"><strong>Предположительный маршрут</strong><p><code>'+esc(hint.address)+'</code></p><p>'+esc(hint.detail)+'</p><p>Локальный источник: '+esc(mapping.hypotheses.localSource)+'</p>'+
+   (hint.links||[]).filter(u=>typeof u==='string'&&u.startsWith('https://')).map((u,i)=>'<a href="'+esc(u)+'" target="_blank" rel="noopener noreferrer">'+(i===0?'Сравнительный лог':'Руководство')+'</a>').join(' · ')+'</div>':'')+(route?'<button id="ecuIdentify" class="primary">Прочитать калибровку · F181</button><p id="ecuIdentityStatus" aria-live="polite">Один запрос чтения с записью. Для прямой проверки GTS+ должен быть закрыт.</p>':'')+
+   ((hint||route)?'<button id="ecuCheck">Проверить кандидатов</button><div id="ecuCheckResults" aria-live="polite"></div>':'')+
+   (ecu.name==='Engine'?'<button id="ecuEngineLive">Открыть Engine Live</button>':'')+
+   factorySection(ecu.name)+(records.length?'<h4>Сохранённые Data List</h4>'+table(['Дата','Файл',''],records.map((r,i)=>tr([esc(date(r)),esc(r.source),'<button data-ecu-record="'+i+'">Открыть Data List</button>']))) : '<p>Data List для блока не сохранён.</p>');
+   details.querySelectorAll('[data-ecu-record]').forEach(b=>b.onclick=()=>{selected=records[+b.dataset.ecuRecord].id;switchTab('Data List')});
+   const live=$('ecuEngineLive');if(live)live.onclick=()=>switchTab('Toyota Live');
+   const idButton=$('ecuIdentify');if(idButton)idButton.onclick=async()=>{
+    idButton.dataset.pending='yes';idButton.disabled=true;
+    try{await post('action',{action:'ecu_identity',ecuId:ecu.id});await poll()}
+    catch(e){if(board.selected===ecu)$('ecuIdentityStatus').textContent=e.message}
+    finally{delete idButton.dataset.pending;updateECUBoardLive()}
+   };
+   const planBtn=$('ecuCheck'),planResults=$('ecuCheckResults');
+   if(planBtn)planBtn.onclick=async()=>{
+    planBtn.dataset.pending='yes';planBtn.disabled=true;planResults.textContent='Запуск…';
+    try{await post('action',{action:'ecu_check',ecuId:ecu.id});await poll()}
+    catch(e){if(planResults.isConnected)planResults.textContent=e.message}
+    finally{delete planBtn.dataset.pending;updateECUBoardLive()}
+   };
+   updateECUBoardLive();
+  }
+  $('ecuBoardCount').textContent=snapshot.ecus.length+' блоков · в Health Check ответили '+snapshot.connected+' · маршрутов по GTSR '+mapping.routes.length+' · '+(snapshot.time||'—');
+  q.oninput=filter.onchange=draw;board.selected=snapshot.ecus.find(e=>e.name===nextSelectedECU)||snapshot.ecus[0];nextSelectedECU=undefined;draw();if(board.selected)show(board.selected);
+ }catch(e){if(panel.isConnected)$('ecuBoardCount').textContent=e.message}
+}
+async function renderCoverage(c){
+ const panel=document.createElement('div');panel.className='card';
+ panel.innerHTML='<h2>Проверка блоков и адресов</h2><div class="row"><select aria-label="Снимок Health Check"></select><select aria-label="Транспортный отчёт GTSR"></select><button disabled>Экспорт JSON</button></div><p aria-live="polite"></p><div class="grid"></div>';
+ c.replaceChildren(panel);
+ const [health,report]=panel.querySelectorAll('select'), button=panel.querySelector('button'), status=panel.querySelector('p'), out=panel.querySelector('.grid');
+ health.add(new Option('Последний Health Check',''));report.add(new Option('Выберите GTSR',''));
+ let generation=0;
+ const refresh=async()=>{
+  const index=++generation;
+  button.disabled=true;out.replaceChildren();status.textContent='Чтение локальных записей…';
+  try{
+   const result=await api('coverage?health='+encodeURIComponent(health.value)+'&report='+encodeURIComponent(report.value));
+   if(index!==generation||!panel.isConnected)return;
+   status.textContent=result.ecus.length?result.connected+' из '+result.ecus.length+' ECU ответили в выбранном Health Check · '+result.time:'Нет снимка Health Check для VIN профиля.';
+   out.innerHTML='<section><h3>Блоки из Health Check</h3>'+table(['ECU','ID','Шина в GTS','Ответ','Калибровка','DTC','Data List'],result.ecus.map(e=>textrow([e.name,e.id,e.bus,e.connected===true?'Да':e.connected===false?'Нет':'—',e.calibrations.join(', '),e.dtc,e.dataLists])))+
+    (result.missingFromSnapshot.length?'<p>Из локального каталога в снимке отсутствуют: '+esc(result.missingFromSnapshot.join(', '))+'</p>':'')+
+    '</section><section><h3>Адреса с ответами 0x62</h3><p>CAN ID и адрес расширения из выбранного GTSR. Связь с ECU из Health Check здесь не выводится.</p>'+
+    (result.report?result.addresses.length?table(['Адрес','Ответы','Наблюдавшиеся DID'],result.addresses.map(e=>textrow([e.address,e.responses,e.dids.join(', ')]))):'<p>В этом отчёте нет полных положительных ответов 0x62.</p>':'<p>Выберите GTSR.</p>')+'</section>';
+   button.onclick=()=>download('ecu-coverage.json',JSON.stringify(result,null,2));button.disabled=false;
+  }catch(e){if(index===generation)status.textContent=e.message}
+ };
+ health.onchange=report.onchange=refresh;
+ try{
+  const list=await api('session-sources');if(!panel.isConnected)return;
+  for(const item of list){
+   if(item.kind==='Health Check')health.add(new Option(item.time+' · '+item.name,item.id));
+   if(item.kind==='GTSR')report.add(new Option(item.name,item.name));
+  }
+  await refresh();
+ }catch(e){if(panel.isConnected)status.textContent=e.message}
+}
+async function saveAttemptBundle(name){
+ const response=await fetch('api/attempt-bundle?name='+encodeURIComponent(name));
+ if(!response.ok)throw Error(await response.text());
+ const url=URL.createObjectURL(await response.blob()),a=document.createElement('a');
+ a.href=url;a.download=name.replace(/\.jsonl$/,'')+'-report.zip';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+function renderPIDCoverage(panel,summary){
+ const entries=summary?.pidCoverage||[];
+ if(!entries.length){
+  panel.innerHTML='<p>В записи нет списка PID из bitmap. Поддержку параметров определить нельзя.</p>';
+  return;
+ }
+ const labels={value:'Получено значение',no_reply:'Поддержка заявлена, ответа не было',no_value:'Поддержка заявлена, значение не получено',not_polled:'Поддержка заявлена, опрос не включён',not_advertised:'Поддержка не заявлена',next_bitmap_available:'Доступна следующая группа PID'};
+ const names={'04':'Нагрузка двигателя','05':'Температура охлаждающей жидкости','0B':'Давление во впуске','0C':'Обороты','0D':'Скорость','0F':'Температура воздуха на впуске','10':'Массовый расход воздуха','11':'Положение дросселя','1F':'Время работы двигателя'};
+ panel.innerHTML=table(['PID Mode 01','Параметр','Результат','Точек','Тайм-аутов'],entries.map(e=>textrow([e.pid,names[e.pid],labels[e.status],e.samples,e.timeouts])));
+}
+function firstConnectionFile(){
+ const name=String(link.recordName||'').split(/[\\/]/).at(-1);
+ return name||$('firstFile')?.dataset.previous||'';
+}
+function updateFirstConnection(){
+ const panel=$('firstConnection');
+ if(!panel)return;
+ updateProbeReadiness();
+ const active=['Connecting','Connected','Probing','Reconnecting','Disconnecting'].includes(link.state);
+ const name=firstConnectionFile();
+ $('firstProbe').disabled=active;
+ $('firstStart').disabled=active;
+ $('firstStop').disabled=!active;
+ $('firstReport').disabled=!name||link.recording;
+ $('firstZip').disabled=!name||link.recording||$('firstZip').dataset.loading==='yes';
+ const events=link.events||[], start=events.findLastIndex(e=>e.event==='connection'&&e.message==='Worker started');
+ const trail=events.slice(Math.max(0,start)), phase=trail.findLast(e=>e.event==='status'||e.event==='ready');
+ const label=phase?.event==='ready'?'Ответ на bitmap получен':phase?.message;
+ $('firstStatus').textContent=[link.state,label,link.last].filter(Boolean).join(' · ');
+ $('firstFile').textContent=name||'Записи пока нет.';
+}
+function renderFirstConnection(c){
+ c.innerHTML='<div id="firstConnection"><div class="card" id="readiness"></div><div class="card"><h2>Первая попытка с автомобилем</h2><p>Проверка VCI перед чтением. Connect запускает OBD-II с записью и без автоматического реконнекта.</p>'+
+  '<div class="row"><button id="firstProbe">Проверить VCI</button><button id="firstStart" class="primary">Connect и запись</button><button id="firstStop">Disconnect</button></div>'+
+  '<p id="firstStatus" aria-live="polite"></p><p id="firstFile"></p><p>Расширенные блоки Toyota этим тестом не сканируются.</p>'+
+  '<div class="row"><button id="firstReport">Открыть отчёт записи</button><button id="firstZip">Скачать ZIP попытки</button></div></div><div id="firstResult"></div></div>';
+ renderReadiness();
+ const panel=$('firstConnection'), file=$('firstFile'), zip=$('firstZip'), result=$('firstResult');
+ const action=async(name,details={})=>{
+  try{notice();await post('action',{action:name,...details})}
+  catch(e){err(e)}
+  finally{if(panel.isConnected)await poll()}
+ };
+ $('firstProbe').onclick=()=>action('probe');
+ $('firstStart').onclick=()=>{result.replaceChildren();file.dataset.previous='';action('obd',{auto:false,recordOnConnect:true})};
+ $('firstStop').onclick=()=>action('stop');
+ $('firstReport').onclick=async()=>{
+  const name=firstConnectionFile();
+  try{
+   const attempt=await api('replay?name='+encodeURIComponent(name));
+   if(!panel.isConnected||name!==firstConnectionFile())return;
+   renderRecordingSummary(result,attempt.summary,attempt.samples.length);
+  }catch(e){err(e)}
+ };
+ zip.onclick=async()=>{
+  zip.dataset.loading='yes';updateFirstConnection();
+  try{await saveAttemptBundle(firstConnectionFile())}catch(e){err(e)}
+  finally{delete zip.dataset.loading;updateFirstConnection()}
+ };
+ api('recordings').then(names=>{if(panel.isConnected){file.dataset.previous=names.at(-1)||'';updateFirstConnection()}}).catch(err);
+ updateFirstConnection();
+}
+function toyotaFrameTable(rows){
+ const states={reply:'Ответ',negative:'Отказ ECU',timeout:'Тайм-аут',unexpected_length:'Другая длина'};
+ return table(['Время','ECU','DID','Статус','Байты','мс','HEX / NRC'],rows.map(r=>tr([
+  esc(r.time),esc(r.ecu),esc(r.did),esc(states[r.state]),esc(r.bytes),esc(r.latencyMs),
+  '<code style="overflow-wrap:anywhere">'+esc(r.hex?.match(/.{1,2}/g)?.join(' ')||r.nrc)+'</code>'
+ ])));
+}
+function updateToyotaLive(){
+ const c=$('toyotaConnection');if(!c)return;
+ const active=['Connecting','Connected','Reconnecting','Probing','Disconnecting'].includes(link.state);
+ $('toyotaStart').disabled=active;
+ $('toyotaStop').disabled=!active||link.mode!=='toyota';
+ const name=link.mode==='toyota'?String(link.recordName||'').split(/[\\/]/).at(-1):'';
+ $('toyotaExport').disabled=!name||link.recording;
+ $('toyotaStatus').textContent=[link.state,link.mode==='toyota'?link.last:null,name].filter(Boolean).join(' · ');
+ const events=link.events||[],index=events.findLastIndex(e=>e.event==='connection'&&e.message==='Worker started'&&e.mode==='toyota');
+ const frames=index<0?[]:events.slice(index).filter(x=>x.event==='toyota_frame');
+ const byDID=new Map(frames.map(x=>[x.did,x]));
+ $('toyotaFrames').innerHTML=byDID.size?toyotaFrameTable([...byDID.values()]):'<p>Ответы появятся после запуска чтения.</p>';
+}
+function renderToyotaLive(c){
+ c.innerHTML='<div class="card" id="toyotaConnection"><h2>Engine · Toyota DID</h2><p>Экспериментальная проверка. На стоянке закройте GTS+ и завершите другой сеанс J2534. Чтение запускается с записью, без авто-реконнекта.</p>'+
+  '<p>Пять подтверждённых по архивам запросов: 0100, 0101, 0103, 1000, 1F00. Ответы выводятся в HEX. Остальные ECU пока доступны в сохранённых записях GTS+.</p>'+
+  '<div class="row"><button id="toyotaStart" class="primary">Читать Engine DID</button><button id="toyotaStop">Disconnect</button><button id="toyotaExport">Скачать ZIP</button></div><p id="toyotaStatus" aria-live="polite"></p><div id="toyotaFrames"></div></div>';
+ const action=async name=>{try{notice();await post('action',{action:name,auto:false,recordOnConnect:name==='toyota'})}catch(e){err(e)}finally{await poll()}};
+ $('toyotaStart').onclick=()=>action('toyota');
+ $('toyotaStop').onclick=()=>action('stop');
+ $('toyotaExport').onclick=async()=>{try{await saveAttemptBundle(String(link.recordName||'').split(/[\\/]/).at(-1))}catch(e){err(e)}};
+ updateToyotaLive();
+}
+function renderRecordingSummary(panel,s,samples){
+ if(!s)return;
+ const steps=['PassThruOpen','PassThruReadVersion','PassThruConnect','PassThruStartMsgFilter'].map(name=>{
+  const step=s.steps[name];return [name,step?step.code===0?'OK':step.message:'Нет записи'];
+ });
+ steps.push(['Ответ на OBD bitmap',s.bitmapConfirmed?'Получен':'Нет подтверждения']);
+ panel.innerHTML='<div class="card"><h2>Отчёт сеанса J2534</h2><p>'+esc(s.startedAt||'—')+' → '+esc(s.lastAt||'—')+'</p>'+
+  '<p>'+esc(s.stopReason|| (s.ended?'Последнее завершение worker зафиксировано':'В файле нет отметки завершения. Причину можно определить по последним событиям, если они сохранились.'))+'</p>'+
+  table(['Этап последней попытки','Результат'],steps.map(textrow))+
+  table(['Показатель','Значение'],[
+   ['Последний этап',s.lastPhase],['Попытки запуска',s.attempts],['Реконнекты',s.reconnects],
+   ['Ответы с измеренной задержкой',s.replies],['Средняя задержка, мс',s.averageLatencyMs==null?null:fmt(s.averageLatencyMs)],
+   ['Измерения в файле',samples],['Тайм-ауты',s.timeouts],['События ошибок',s.errors],['Последняя ошибка',s.lastError||'—']
+  ].map(textrow))+'<h3>Что проверено по PID</h3><div class="pid-coverage"></div></div>';
+ renderPIDCoverage(panel.querySelector('.pid-coverage'),s);
+ if(s.candidateResults?.length)panel.querySelector('.pid-coverage').innerHTML='<h3>Проверка кандидатов ECU</h3>'+candidateResultsTable(s.candidateResults);
+ if(s.toyotaFrames?.length)panel.querySelector('.pid-coverage').innerHTML='<h3>Toyota Engine · сохранённые ответы</h3>'+toyotaFrameTable(s.toyotaFrames);
+}
+function updateProbeReadiness(){
+ const view=$('readinessProbe');if(!view)return;
+ const p=link.probe;
+ if(!p){view.textContent='В этом запуске приложения Probe ещё не выполнялся.';return}
+ const labels={complete:'завершён',failed:'ошибка',started:'в процессе'};
+ view.textContent=['Probe '+(labels[p.status]||p.status),p.time,p.api?'API '+p.api:null,p.dll,p.firmware,
+  p.millivolts!=null?'Напряжение по драйверу '+p.millivolts+' мВ':null,p.error].filter(Boolean).join(' · ');
+}
+function renderReadiness(){
+ const panel=$('readiness');
+ panel.innerHTML='<h2>Проверка перед подключением</h2><button>Проверить готовность</button><p id="readinessProbe"></p><div aria-live="polite"></div>';
+ const button=panel.querySelector('button'), output=panel.querySelector('div');
+ button.onclick=async()=>{
+  button.disabled=true;output.textContent='Проверка Windows…';
+  try{
+   const v=await api('preflight');if(!panel.isConnected)return;
+   output.innerHTML=table(['Компонент','Результат','Путь'],[
+    ['GTS+',v.gts.detail],['Autel в Windows',v.adapter.detail],['Драйвер',v.driver.detail,v.driver.path],
+    ['Worker',v.worker.detail,v.worker.path],['Запись',v.recording.detail,v.recording.path]
+   ].map(textrow))+'<p>Проверено '+esc(v.checkedAt)+'</p>';
+  }catch(e){output.textContent=e.message}finally{button.disabled=false}
+ };
+ updateProbeReadiness();
+}
+async function renderSourceComparison(){
+ const panel=$('sourceComparison');
+ panel.innerHTML='<h2>GTSE и GTSR рядом</h2><div class="row"><select aria-label="Запись GTSE"></select><select aria-label="Отчёт GTSR"></select><button>Показать</button></div><p>Время в источниках может иметь разное смещение. ECU из GTSE и CAN ID из GTSR проверяются отдельно.</p><div class="grid"></div>';
+ const [left,right]=panel.querySelectorAll('select'), button=panel.querySelector('button'), output=panel.querySelector('.grid');
+ const records=(state.records||[]).filter(r=>r.function==='DataList');
+ for(const r of records)left.add(new Option((r.ecu?.ecuName||'')+' · '+date(r)+' · '+r.source,r.id));
+ button.disabled=true;
+ try{
+  const names=await api('gtsr');
+  if(!panel.isConnected)return;
+  for(const name of names)right.add(new Option(name,name));
+  button.disabled=!names.length||!records.length;
+  if(button.disabled)output.textContent='Нужен хотя бы один Data List GTSE и один GTSR.';
+ }catch(e){output.textContent=e.message}
+ let seq=0;
+ left.onchange=right.onchange=()=>{seq++;output.replaceChildren()};
+ button.onclick=async()=>{
+  const id=++seq;output.textContent='Чтение записей…';
+  try{
+   const [gtse,logs]=await Promise.all([api('record?id='+encodeURIComponent(left.value)),api('gtsr?name='+encodeURIComponent(right.value))]);
+   if(id!==seq||!panel.isConnected)return;
+   output.innerHTML='<section><h3>GTSE Data List</h3><p>'+esc(date(gtse.record))+' · '+esc(gtse.record.ecu?.ecuName)+' · '+esc(gtse.record.source)+'</p><input class="search" aria-label="Фильтр GTSE" placeholder="Название или Signal ID"><div></div></section>'+
+    '<section><h3>GTSR · журнал связи</h3>'+table(['Журнал','Первое событие','Последнее событие','Ответов 0x62'],logs.map(l=>textrow([l.name,l.firstClock,l.lastClock,l.responseCount])))+
+    '<input class="search" aria-label="Фильтр GTSR" placeholder="CAN ID, DID или HEX"><div></div></section>';
+   const [gt,gr]=output.querySelectorAll('section');
+   const nums=new Map((gtse.data.signalDataList||[]).map(x=>[x.signalId,x.dataList]));
+   const drawGT=()=>{const q=gt.querySelector('input').value.toLowerCase();gt.querySelector('div').innerHTML=table(['Signal ID','Параметр','Первая точка','Последняя точка','Единица'],(gtse.data.signalInfoList||[]).filter(x=>(x.signalId+' '+x.signalName).toLowerCase().includes(q)).map(x=>textrow([x.signalId,x.signalName,nums.get(x.signalId)?.[0]?.data,nums.get(x.signalId)?.at(-1)?.data,x.unitName])))};
+   const drawGR=()=>{const q=gr.querySelector('input').value.toLowerCase();gr.querySelector('div').innerHTML=logs.length?'<p>До 200 ответов с данными на журнал.</p>'+table(['Время журнала','CAN ID','DID','HEX'],logs.flatMap(l=>(l.responses||[]).filter(e=>[e.can,e.did,e.payload].join(' ').toLowerCase().includes(q)).map(e=>textrow([e.clock,e.can,e.did,e.payload])))):'<p>В отчёте нет журнала связи.</p>'};
+   gt.querySelector('input').oninput=drawGT;gr.querySelector('input').oninput=drawGR;drawGT();drawGR();
+  }catch(e){if(id===seq)output.textContent=e.message}
+ };
+}
+async function renderReplay(c,initialFile){
+ c.innerHTML='<div class="card"><h2>Записи J2534</h2><select id="replayFile"><option value="">Выберите запись</option></select> <button id="replayExport" disabled>JSON</button> <button id="replayZip" disabled>ZIP попытки</button><p id="replayStatus"></p><select id="replaySignal" aria-label="Параметр"></select> <button id="replayPlay" disabled>Пуск</button> <input id="replayAt" type="range" min="0" max="0" value="0" aria-label="Позиция"><p id="replayValue"></p></div><div id="replaySummary"></div>';
+ appendBatteryPower(c);
+ const multi=initMultisignalReplay(c);
+ const file=$('replayFile'), sig=$('replaySignal'), at=$('replayAt'), play=$('replayPlay'), status=$('replayStatus'), value=$('replayValue'), exp=$('replayExport'), summary=$('replaySummary'), zip=$('replayZip');
+ let result, points=[], timer;
+ const stop=()=>{clearInterval(timer);timer=null;play.textContent='Пуск'};
+ const show=()=>{const p=points[+at.value];value.textContent=p ? p.time+' · '+p.name+' · '+p.value+' '+p.unit : ''};
+ sig.onchange=()=>{stop();points=(result?.samples||[]).filter(x=>x.name===sig.value);at.max=Math.max(0,points.length-1);at.value=0;play.disabled=points.length<2;show()};
+ at.oninput=()=>{stop();show()};
+ play.onclick=()=>{if(timer){stop();return}if(+at.value>=+at.max)at.value=0;show();play.textContent='Пауза';timer=setInterval(()=>{if(!at.isConnected||+at.value>=+at.max){stop();return}at.value=+at.value+1;show()},250)};
+ exp.onclick=()=>download(result.name+'.json',JSON.stringify(result,null,2));
+ zip.onclick=async()=>{try{await saveAttemptBundle(result.name)}catch(e){err(e)}};
+ file.onchange=async()=>{const name=file.value;stop();result=null;multi.setRecording(null);sig.replaceChildren();sig.onchange();exp.disabled=zip.disabled=true;status.textContent='';summary.replaceChildren();if(!name)return;
+  try{const next=await api('replay?name='+encodeURIComponent(name));if(!file.isConnected||file.value!==name)return;result=next;multi.setRecording(next);renderRecordingSummary(summary,next.summary,next.samples.length);
+   for(const label of new Set(next.samples.map(x=>x.name)))sig.add(new Option(label,label));
+   sig.onchange();exp.disabled=zip.disabled=false;status.textContent=next.samples.length+' измерений · пропущено строк: '+next.skipped+' · 4 измерения/с при воспроизведении';
+  }catch(e){if(file.isConnected&&file.value===name)status.textContent=e.message}
+ };
+ try{const names=await api('recordings');if(!file.isConnected)return;for(const name of names)file.add(new Option(name,name));if(names.includes(initialFile)){file.value=initialFile;file.onchange()}if(!names.length)status.textContent='Записей J2534 пока нет.'}
+ catch(e){if(file.isConnected)status.textContent=e.message}
+}
+const navIcons={'Connection Manager':'⏻','Симулятор подключения':'◇','Обзор':'⌂','Данные автомобиля':'◫','Блоки автомобиля':'▦','ECU Explorer':'▤','Покрытие ECU':'◉','Health Check Cache':'✓','Первое подключение':'↗','Следующая проверка':'☑','J2534 / Live':'◉','Engine / Hybrid':'◈','HV Battery':'▰','Toyota Live':'⌁','Каталог Toyota':'▤','Data List':'≡','Поиск параметров':'⌕','Recording Replay':'▷','История':'◷','GTS+ / Import':'⇩','Журнал и проверка':'☷','Настройки':'⚙','Сравнение выездов':'⇄','Пакет выезда':'▣','Сверка GTSE / GTSR':'⌁','DID Explorer':'#','DDB Explorer':'▤','Симулятор Health Check':'◇','Инженерный журнал':'≡'};
+function nav(){
+ const groups=[
+  ['Автомобиль',['Обзор','Данные автомобиля','Блоки автомобиля','ECU Explorer','Покрытие ECU','Health Check Cache']],
+  ['Каталоги',['Каталог Toyota']],
+  ['Диагностика',['Connection Manager','Первое подключение','Следующая проверка','J2534 / Live']],
+  ['Двигатель и гибрид',['Engine / Hybrid','HV Battery','Toyota Live']],
+  ['Телеметрия',['Data List','Поиск параметров','Recording Replay']],
+  ['История и отчёты',['История','GTS+ / Import','Журнал и проверка','Настройки']],
+  ...(debugVisible?[['Инженерные инструменты',[...debugTabs,'DID Explorer','DDB Explorer','Каталог сигналов','Анализ HEX','Симулятор Health Check']]]:[])
+ ];
+ $('nav').innerHTML=groups.map(([title,names])=>'<div class="nav-section"><span>'+esc(title)+'</span>'+
+  names.filter(n=>tabs.includes(n)).map(n=>'<button data-tab="'+tabs.indexOf(n)+'" '+(n===tab?'class="active" aria-current="page"':'')+' title="'+esc(n)+'" data-icon="'+esc(navIcons[n]||'•')+'"><span class="nav-label">'+esc(n)+'</span></button>').join('')+'</div>').join('');
+ $('nav').querySelectorAll('button').forEach(b=>b.onclick=()=>switchTab(tabs[Number(b.dataset.tab)]));
+}
+const statusText={Offline:'Отключено',Connected:'Подключено',Connecting:'Подключение…',Reconnecting:'Повторное подключение…',Probing:'Проверка VCI…','Probe complete':'VCI проверен',Disconnecting:'Отключение…'};
+$('fullscreen').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}catch(e){notice('Для полноэкранного режима нажмите F11.')}};
+document.addEventListener('fullscreenchange',()=>{$('fullscreen').textContent=document.fullscreenElement?'Выйти из полного экрана':'На весь экран'});
+
+
+const pageHelpDescriptions={
+ 'Обзор':'Начальная страница: краткие сведения из сохранённых файлов и переходы к основным разделам. Показанные числа относятся к дате записи, а не обязательно к текущему состоянию машины.',
+ 'Каталог Toyota':'Встроенный офлайн-каталог toyo-cli. Доступны справочные поиски ECU, сигналов/DID, DTC и моделей для NA/EU/JP. Источник не подтверждает применимость к FAW China; команды к автомобилю здесь недоступны.',
+ 'Данные автомобиля':'Сводка того, что уже удалось прочитать или найти в сохранённых файлах. Здесь указаны источники и ограничения; отсутствие сведений не означает неисправность.',
+ 'Блоки автомобиля':'Карточки электронных блоков: например, двигателя, батареи или тормозов. Выберите карточку, чтобы увидеть сохранённые сведения и доступные проверки.',
+ 'ECU Explorer':'Таблица блоков из сохранённого отчёта. ECU — электронный блок; DTC — код неисправности. Прочерк означает, что данных нет, а не что ошибок точно нет.',
+ 'Покрытие ECU':'Показывает, для каких блоков есть сохранённый ответ, измерения или известный способ чтения. Отсутствие записи само по себе не говорит о неисправности.',
+ 'Health Check Cache':'Просмотр сохранённого отчёта проверки автомобиля: какие блоки отвечали и какие данные в тот момент были доступны. Это не новая проверка машины.',
+ 'Connection Manager':'Пошаговое управление имеющимся подключением Autel: готовность, Probe, ограниченное чтение OBD-II, запись и отчёт. Проверка VCI не равна проверке автомобиля.',
+ 'Симулятор подключения':'Учебные сценарии подключения без обращения к адаптеру, автомобилю и реальной истории.',
+ 'Первое подключение':'Пошаговая проверка адаптера и чтение стандартных параметров двигателя. Перед подключением закройте GTS+; без автомобиля можно изучить экран, не запуская чтение.',
+ 'Следующая проверка':'Памятка для следующего выезда: что проверить в GTS+, какие данные сохранить и где открыть карточку блока. Назначение неподтверждённых адресов ещё изучается.',
+ 'J2534 / Live':'Работа с диагностическим адаптером Autel: проверка связи и чтение стандартных параметров двигателя. Без автомобиля показатели не появятся.',
+ 'Toyota Live':'Исследовательское чтение ограниченного набора данных двигателя. Ответы пока показываются как технические байты; это не расшифрованные показатели и не проверка всех блоков.',
+ 'История':'Сохранённые отчёты и записи прошлых сеансов. Здесь можно открыть источник и сравнить данные; старые сведения не показывают состояние автомобиля прямо сейчас.',
+ 'Recording Replay':'Просмотр ранее сохранённой записи подключения: можно выбрать параметр и перемещаться по времени. Воспроизведение не подключается к машине.',
+ 'Data List':'Измерения из выбранного сохранённого архива GTS+. Выберите запись, затем строку параметра, чтобы увидеть график и количество точек.',
+ 'Поиск параметров':'Ищет названия и номера измерений в сохранённых архивах. Результаты зависят от уже импортированных файлов.',
+ 'Engine / Hybrid':'Сохранённые сведения о двигателе и гибридной системе. Если значение отсутствует, его не удалось найти в выбранных файлах.',
+ 'HV Battery':'Исторические данные высоковольтной батареи и её ячеек. Значения не обновляются в реальном времени; знак расчётной мощности пока не указывает подтверждённо направление заряда.',
+ 'GTS+ / Import':'Добавление сохранённых архивов GTSE из GTS+ в локальную историю приложения. Импорт читает файлы и не обращается к автомобилю.',
+ 'Журнал и проверка':'Проверяет наличие нужных компонентов и показывает события приложения. Журнал помогает разобраться в ошибке и может содержать личные данные.',
+ 'Настройки':'Настройки приложения и сведения об установленных драйверах. Здесь можно скрыть исследовательские инструменты; основные экраны останутся доступны.',
+ 'Сравнение выездов':'Исследовательский экран для сопоставления выбранных отчётов и записей двух выездов. Отсутствие данных не доказывает, что блок неисправен.',
+ 'Каталог сигналов':'Каталог локальных сигналов и внешних кандидатов с происхождением, лицензией и границами применимости. Импорт не меняет список автоопроса.',
+ 'Анализ HEX':'Локальный разбор SID, DID, NRC и ISO-TP single frame. Multi-frame и связи запрос/ответ без контекста не угадываются.',
+ 'Инженерный журнал':'Просмотр исходных строк GTSR и J2534 с фильтрами. Адрес определяется только по подтверждённым маршрутам; связь запроса и ответа не предполагается.',
+ 'Пакет выезда':'Собирает выбранные файлы в ZIP для локального хранения или передачи. Проверьте состав: архив может содержать VIN и диагностические записи.',
+ 'Сверка GTSE / GTSR':'Исследовательское сопоставление записанного тока батареи с техническим журналом обмена. Найденные совпадения — гипотезы, а не подтверждённые значения.',
+ 'DID Explorer':'Технический каталог наблюдавшихся идентификаторов данных Toyota. Наличие строки не означает, что её можно безопасно или достоверно прочитать на автомобиле.',
+ 'DDB Explorer':'Просмотр структуры локальных технических баз Toyota. Содержимое предназначено для исследования и само по себе не управляет автомобилем.',
+ 'Симулятор Health Check':'Создаёт вымышленный отчёт для проверки интерфейса. Это учебные данные, не результат проверки вашей машины.'
+};
+let sidebarCollapsed=false, globalSignalIndex=null, globalECUs=null, globalSearchSequence=0;
+function setSidebar(collapsed){sidebarCollapsed=collapsed;document.body.classList.toggle('sidebar-collapsed',collapsed);const b=$('sidebarToggle');b.setAttribute('aria-label',collapsed?'Развернуть боковое меню':'Свернуть боковое меню');b.setAttribute('aria-expanded',String(!collapsed));}
+$('sidebarToggle').onclick=async()=>{const before=sidebarCollapsed;setSidebar(!before);try{await post('ui-layout',{collapsed:!before})}catch(e){setSidebar(before);notice('Не удалось сохранить меню: '+e.message)}};
+$('globalConnect').onclick=()=>switchTab('Connection Manager');
+$('globalRecording').onclick=async()=>{const b=$('globalRecording');b.disabled=true;try{await post('action',{action:'record',enable:!link.recording});await poll()}catch(e){err(e)}finally{b.disabled=link.state!=='Connected'&&!link.recording}};
+const searchInput=$('globalSearch'),searchResults=$('globalResults');
+function closeGlobalSearch(){searchResults.hidden=true;searchInput.setAttribute('aria-expanded','false')}
+searchInput.oninput=async()=>{
+ const seq=++globalSearchSequence,q=searchInput.value.trim().toLowerCase();searchResults.replaceChildren();
+ if(!q){closeGlobalSearch();return}
+ searchResults.hidden=false;searchInput.setAttribute('aria-expanded','true');searchResults.textContent='Поиск в локальных данных…';
+ try{
+  const [signals,coverage]=await Promise.all([globalSignalIndex?Promise.resolve(globalSignalIndex):api('signal-index'),globalECUs?Promise.resolve(globalECUs):api('coverage')]);
+  if(seq!==globalSearchSequence)return;globalSignalIndex=signals;globalECUs=coverage;
+  const debug=new Set([...debugTabs,'DID Explorer','DDB Explorer','Каталог сигналов','Анализ HEX','Симулятор Health Check']);
+  const functions=tabs.filter(name=>(debugVisible||!debug.has(name))&&name.toLowerCase().includes(q)).slice(0,5).map(name=>({label:name,detail:'Раздел',open:()=>switchTab(name)}));
+  const ecus=(coverage.ecus||[]).filter(e=>[e.name,e.id].join(' ').toLowerCase().includes(q)).slice(0,5).map(e=>({label:e.name,detail:'Блок автомобиля · сохранённый Health Check',open:()=>{nextSelectedECU=e.name;switchTab('Блоки автомобиля')}}));
+  const params=signals.filter(x=>[x.name,x.id,x.ecu,x.unit].join(' ').toLowerCase().includes(q)).slice(0,8).map(x=>({label:x.name,detail:'Параметр · '+x.ecu+' · '+x.source,open:async()=>{if(dataRecords().some(r=>r.id===x.record)){selected=x.record;await switchTab('Data List');if(tab==='Data List'&&record?.id===x.record)plotSignal(x.id)}else{pendingSignalSearch=x.name;await switchTab('Поиск параметров')}}}));
+  searchResults.replaceChildren();const items=[...functions,...ecus,...params];
+  if(!items.length){searchResults.textContent='Ничего не найдено в сохранённых данных.';return}
+  for(const item of items){const b=document.createElement('button');b.type='button';b.innerHTML='<strong>'+esc(item.label)+'</strong><small>'+esc(item.detail)+'</small>';b.onclick=()=>{closeGlobalSearch();searchInput.value='';item.open()};searchResults.append(b)}
+ }catch(e){if(seq===globalSearchSequence)searchResults.textContent='Поиск недоступен: '+e.message}
+};
+searchInput.onkeydown=e=>{if(e.key==='Escape')closeGlobalSearch();if(e.key==='ArrowDown'&&!searchResults.hidden){e.preventDefault();searchResults.querySelector('button')?.focus()}if(e.key==='Enter'&&!searchResults.hidden){e.preventDefault();searchResults.querySelector('button')?.click()}};
+document.addEventListener('pointerdown',e=>{if(!e.target.closest('.global-search'))closeGlobalSearch()});
+function updateSourceStrip(){
+const research=new Set([...debugTabs,'DID Explorer','DDB Explorer','Каталог сигналов','Каталог Toyota','Анализ HEX']);const live=new Set(['Первое подключение','Connection Manager','J2534 / Live','Toyota Live']);
+ const mode=['Симулятор Health Check','Симулятор подключения'].includes(tab)?'SIMULATION':research.has(tab)?'RESEARCH':live.has(tab)?'LIVE':'ARCHIVE';
+ $('modeLabel').textContent=mode;$('modeLabel').className='mode-label '+mode.toLowerCase();
+ $('sourceLabel').textContent=mode==='ARCHIVE'&&['Data List','HV Battery'].includes(tab)&&record?'GTSE · '+date(record)+' · '+record.source:mode==='LIVE'?'Состояние соединения показано выше; до подключения текущих данных нет.':mode==='SIMULATION'?'Только тестовые данные, не результат проверки автомобиля.':mode==='RESEARCH'?'Исследование локальных источников; даты и файлы указаны в выбранном отчёте.':'Сохранённые данные; источник и дата указаны в записи или отчёте ниже.';
+}
+const controlHelpById={
+ sidebarToggle:'Сворачивает или разворачивает боковое меню. Все страницы остаются доступны, а выбранный вид меню сохраняется между запусками.',
+ globalSearch:'Ищет названия разделов, электронных блоков и параметров в локальных сохранённых данных. Выберите результат, чтобы открыть его.',
+ globalRecording:'Начинает или останавливает запись уже активного подключения. До подключения эта кнопка недоступна.',
+ globalConnect:'Открывает единый менеджер готовности, подключения и записи. Переход сам по себе не отправляет диагностический запрос автомобилю.',
+ debugVisibility:'Показывает или скрывает сложные исследовательские инструменты в меню слева. Основные разделы и просмотр записей останутся на месте. Выбор сохранится после закрытия программы.',
+ compareOutings:'Сравнивает выбранные отчёты двух выездов: какие блоки ответили, какие данные и сведения о версиях программ были сохранены. Сравнение относится только к выбранным файлам.',
+ outingPreview:'Показывает выбранные файлы и их размер до сжатия.',
+ outingDownload:'Создаёт локальный ZIP из файлов, показанных в предпросмотре.',
+ outingLog:'Добавляет последние 200 строк общего журнала приложения.',
+ transportOffset:'Поправка разницы часов двух файлов в миллисекундах: 1000 мс = 1 секунда. Она прибавляется ко времени GTSE только для сравнения и не меняет исходные файлы.',
+ transportCompare:'Ищет, какие байты в журнале обмена могли соответствовать записанному току батареи. Используйте файлы одного сеанса; даже совпадение остаётся предположением до независимой проверки.',
+ exit:'Завершает приложение и отключает диагностический адаптер после подтверждения.',
+ fullscreen:'Переключает полноэкранный режим. Также можно использовать F11.',
+ healthImport:'Добавляет выбранный JSON Health Check в историю автомобиля.',
+ reportImport:'Добавляет выбранный отчёт GTSR для сравнения.',
+ simRun:'Создаёт тестовый Health Check без подключения к автомобилю.',
+ simExport:'Сохраняет результат симуляции в JSON.',
+ ecuIdentify:'Отправляет один разрешённый запрос выбранному блоку, чтобы прочитать идентификатор версии его программы. Доступно только для подтверждённого адреса; настройки автомобиля не меняются.',
+ ecuCheck:'Проверяет разрешённые варианты маршрута выбранного блока по порядку и записывает результаты.',
+ ecuEngineLive:'Открывает экран экспериментального чтения двигателя.',
+ ecuBoardSearch:'Фильтрует карточки по названию блока, ECU ID или CAN-адресу.',
+ ecuBoardFilter:'Показывает блоки по наличию маршрута, записи Data List или ответа в Health Check.',
+ firstProbe:'Проверяет, видит ли компьютер адаптер Autel и отвечает ли его драйвер. Блоки автомобиля при этой проверке не читаются. Перед проверкой закройте GTS+.',
+ probe:'Проверяет доступность Autel и его драйвера без чтения ECU.',
+ firstStart:'Начинает читать поддерживаемые стандартные показатели двигателя через подключённый Autel и сохраняет их в файл. Доступны только те параметры, на которые автомобиль ответит.',
+ connect:'Запускает чтение стандартных OBD-II параметров через Autel.',
+ firstStop:'Завершает текущий сеанс OBD-II и запись.',
+ stop:'Завершает текущий сеанс OBD-II и запись.',
+ reconnect:'Завершает старый сеанс и повторно подключает OBD-II.',
+ auto:'Разрешает до трёх попыток повторного подключения при потере связи.',
+ recordOnConnect:'Начинает сохранять телеметрию в JSONL сразу при подключении.',
+ firstReport:'Открывает сводку последней записи первой попытки.',
+ firstZip:'Скачивает запись и отчёт первой попытки в ZIP.',
+ toyotaStart:'Читает разрешённые Toyota DID двигателя и сохраняет ответы в HEX.',
+ toyotaStop:'Завершает экспериментальное чтение двигателя и запись.',
+ toyotaExport:'Скачивает запись чтения Toyota DID и её сводку в ZIP.',
+ replayFile:'Выберите файл ранее записанного подключения. Программа откроет сохранённые значения, даже если соединение тогда оборвалось; нового подключения не будет.',
+ replayAt:'Перемещает курсор по времени выбранной записи.',
+ replayExport:'Сохраняет сводку выбранной записи в JSON.',
+ replayZip:'Скачивает выбранную запись и сводку в ZIP.',
+ export:'Сохраняет текущую таблицу параметров в CSV.',
+ dcsv:'Сохраняет показанные DID в CSV.',
+ imp:'Импортирует выбранные файлы GTSE.',
+ scan:'Ищет доступные записи GTSE в папке GTS+ UserData.',
+ watch:'Автоматически проверяет папку GTS+ UserData на новые файлы.',
+ diagrefresh:'Обновляет результаты проверки компонентов и журнал.',
+ logexport:'Сохраняет события текущего сеанса в файл.',
+ ddbPrev:'Показывает предыдущую страницу строк базы DDB.',
+ ddbNext:'Показывает следующую страницу строк базы DDB.',
+ ddbFile:'Выбирает локальную базу DDB для просмотра.',
+ ddbTable:'Выбирает таблицу открытой базы DDB.',
+ hcRefresh:'Повторно загружает сохранённый кэш Health Check.',
+ ecuSource:'Выбирает источник сохранённых сведений о блоках.',
+ rec:'Выбирает сохранённый Data List для просмотра.',
+ loglevel:'Фильтрует сообщения журнала по уровню.',
+ engineLiveLink:'Открывает экран прямого чтения OBD-II через Autel.',
+ vehicleEvidenceJson:'Сохраняет сводку проверенных данных автомобиля в JSON.',
+ batteryPowerExport:'Скачивает отметки времени, напряжение, ток и расчётную мощность батареи в CSV.',
+ batteryChart:'Открывает графики из сохранённой записи HV Battery.',
+ frame:'Выбирает индекс точки в сохранённых данных батареи.',
+ healthFile:'Выбирает файл JSON Health Check для импорта.',
+ reportFile:'Выбирает файл GTSR для импорта.',
+ files:'Выбирает один или несколько архивов GTSE для импорта.',
+};
+const controlHelpByText={
+ 'Сопоставить':'Сравнивает общие параметры выбранных сессий Data List.',
+ 'CSV':'Скачивает показанные данные в формате CSV.',
+ 'JSON':'Скачивает данные этого отчёта или параметра в формате JSON.',
+ 'Экспорт JSON':'Скачивает результаты текущей панели в формате JSON.',
+ 'Показать':'Загружает выбранные GTSE и GTSR для просмотра рядом.',
+ 'Проверить готовность':'Проверяет компоненты и условия для подключения Autel.',
+};
+function describeControl(el){
+ const label=el.textContent.trim();
+ if(el.id==='recLive')return label.startsWith('Остановить')?'Завершает запись телеметрии.':'Начинает запись телеметрии текущего подключения в JSONL.';
+ if(el.id==='replayPlay')return label==='Пуск'?'Запускает воспроизведение выбранной записи.':'Приостанавливает воспроизведение записи.';
+ if(controlHelpById[el.id])return controlHelpById[el.id];
+ if(el.title)return el.title;
+ if(el.matches('.ecu-tile'))return 'Показывает статус, маршруты и сохранённые данные выбранного блока.';
+ if(el.matches('[data-tab],[data-go]')){const name=el.dataset.go||label;return pageHelpDescriptions[name]||('Открывает раздел «'+name+'».');}
+ if(el.matches('[data-session]'))return 'Открывает выбранную сессию в истории.';
+ if(el.matches('[data-sim-index]'))return 'Показывает тестовые данные этого блока.';
+ if(el.matches('[data-next-ecu]'))return 'Открывает карточку этого блока для проверки маршрута и просмотра записей.';
+ if(el.matches('[data-ecu-record],[data-power-record],[data-outing-record]'))return 'Открывает сохранённый Data List этого блока.';
+ if(el.matches('[data-signal-index]'))return label==='График'?'Открывает график выбранного параметра.':'Скачивает выбранный параметр в JSON.';
+ if(el.matches('[data-engine-record]'))return 'Открывает записанный сеанс двигателя в Replay.';
+ if(el.matches('summary'))return 'Раскрывает или сворачивает дополнительные сведения.';
+ if(el.matches('select'))return 'Выбор: '+(el.getAttribute('aria-label')||el.closest('label')?.childNodes[0]?.textContent.trim()||'вариант для этой панели')+'.';
+ if(el.matches('input[type=checkbox][name=GTSE],input[type=checkbox][name=GTSR],input[type=checkbox][name=J2534]'))return 'Добавляет этот файл к пакету выезда.';
+ if(el.matches('input[type=checkbox]'))return 'Включает или выключает настройку рядом с этим полем. Изменение применяется только к указанной операции.';
+ if(el.matches('input'))return 'Фильтрует данные по полю «'+(el.placeholder||el.getAttribute('aria-label')||'поиск')+'».';
+ return controlHelpByText[label]||'Выполняет действие «'+label+'».';
+}
+const controlHelp=document.createElement('div');
+controlHelp.id='controlHelp';
+controlHelp.hidden=true;
+controlHelp.setAttribute('role','tooltip');
+document.body.append(controlHelp);
+let helpTarget,helpTimer;
+const helpSelector='button, input:not([type=hidden]), select, summary';
+function helpControl(node){
+ return node instanceof Element&&(node.closest(helpSelector)||node.closest('label')?.querySelector(helpSelector));
+}
+function hideControlHelp(){
+ clearTimeout(helpTimer);
+ if(helpTarget?.getAttribute('aria-describedby')===controlHelp.id)helpTarget.removeAttribute('aria-describedby');
+ helpTarget=null;
+ controlHelp.hidden=true;
+}
+function scheduleControlHelp(el){
+ if(!el||el===helpTarget)return;
+ hideControlHelp();
+ helpTarget=el;
+ helpTimer=setTimeout(()=>{
+  if(!el.isConnected){hideControlHelp();return;}
+  controlHelp.textContent=describeControl(el);
+  if(!el.hasAttribute('aria-describedby'))el.setAttribute('aria-describedby',controlHelp.id);
+  controlHelp.hidden=false;
+  const bounds=el.getBoundingClientRect(), margin=8;
+  controlHelp.style.left=Math.max(margin,Math.min(bounds.left,innerWidth-controlHelp.offsetWidth-margin))+'px';
+  controlHelp.style.top=(bounds.bottom+margin+controlHelp.offsetHeight<=innerHeight?bounds.bottom+margin:Math.max(margin,bounds.top-controlHelp.offsetHeight-margin))+'px';
+ },550);
+}
+document.addEventListener('pointerover',e=>scheduleControlHelp(helpControl(e.target)),true);
+document.addEventListener('pointerout',e=>{if(helpControl(e.target)===helpTarget&&helpControl(e.relatedTarget)!==helpTarget)hideControlHelp()},true);
+document.addEventListener('focusin',e=>{if(e.target.matches(':focus-visible'))scheduleControlHelp(helpControl(e.target))});
+document.addEventListener('focusout',e=>{if(e.target===helpTarget)hideControlHelp()});
+document.addEventListener('pointerdown',hideControlHelp,true);
+document.addEventListener('scroll',()=>{if(!controlHelp.hidden)hideControlHelp()},true);
+document.addEventListener('keydown',e=>{if(e.key==='Escape')hideControlHelp()});
+async function refresh(){globalSignalIndex=null;globalECUs=null;state=await api('overview');if(!selected&&dataRecords().length)selected=dataRecords()[0].id;}
+async function choose(id){if(!id)return;let res=await api('record?id='+encodeURIComponent(id));record=res.record;data=res.data;selected=id;if(['Data List','HV Battery'].includes(tab))updateSourceStrip();}
+async function switchTab(t){hideControlHelp();tab=t;nav();notice();$('title').textContent=t;updateSourceStrip();try{if(t==='Data List'&&selected)await choose(selected);if(t==='HV Battery'){let r=dataRecords().filter(x=>x.ecu?.ecuName==='HV Battery').at(-1);if(r)await choose(r.id)}if(t==='DID Explorer'&&!did)did=await api('did');render()}catch(e){err(e)}}
+function bindAppLanguage(){const select=$('appLanguage');select.replaceChildren(...Object.entries(appLocale.getLanguages()).map(([code,name])=>new Option(name,code)));select.value=appLocale.getLanguage();select.onchange=async()=>{const previous=appLocale.getLanguage(),next=select.value;select.disabled=true;try{await appLocale.setLanguage(next);await post('ui-layout',{language:next});nav();render()}catch(e){await appLocale.setLanguage(previous);select.value=previous;notice('Could not save language: '+e.message)}finally{if(select.isConnected)select.disabled=false}}}
+function render(){const c=$('content');$('pageHelpText').textContent=pageHelpDescriptions[tab]||'Здесь показаны сохранённые данные и доступные действия.';$('subtitle').textContent=['Connection Manager','J2534 / Live','Первое подключение','Toyota Live'].includes(tab)?'Прямое чтение через Autel':['Симулятор Health Check','Симулятор подключения'].includes(tab)?'Тестовые данные':tab==='Блоки автомобиля'?'Health Check, сохранённые записи и проверка калибровки':'Сохранённые данные';switch(tab){case 'Обзор':renderDashboard(c);break;
+case 'Данные автомобиля':renderVehicleEvidence(c);break;
+case 'Блоки автомобиля':renderECUBoard(c);break;
+case 'ECU Explorer':{c.innerHTML=`<div class="card"><div class="row"><input class="search" id="q" placeholder="ECU / Calibration ID"><select id="ecuSource"><option value="health">Health Check PDF (расшифровка)</option>${(state.records||[]).filter(r=>r.function==='HealthCheck').map(r=>`<option value="${esc(r.id)}">GTSE ${esc(date(r))} · ${esc(r.vin)}</option>`).join('')}</select></div><p>Пустые данные не означают отсутствие ошибок. RoB не является DTC.</p><div id="et"></div></div>`;let rows=hc().ecus||[];const draw=()=>{$('et').innerHTML=table(['ECU','Calibration / ID','DTC','RoB','Детали'],rows.filter(x=>JSON.stringify(x).toLowerCase().includes($('q').value.toLowerCase())).map(x=>textrow([x.name,x.calibrationIds?.join(', ')||x.ecuId,x.dtc??x.dtcCount??'—',x.rob??x.roB??'—',x.details||x.status||x.description||'—'])))};draw();$('q').oninput=draw;$('ecuSource').onchange=async()=>{try{if($('ecuSource').value==='health')rows=hc().ecus||[];else{let z=await api('record?id='+encodeURIComponent($('ecuSource').value));rows=(z.data.ecu||[]).map(x=>({name:x.ecuInfo?.ecuName,ecuId:x.ecuInfo?.ecuId,dtc:x.ecuInfo?.hasConnected===true?x.dtc?.dtcList?.length:null,details:x.ecuInfo?.hasConnected===true?'connected in record':String(x.ecuInfo?.hasConnected??'unknown'),description:x.ecuInfo?.description}))}draw()}catch(e){err(e)}};initEngineeringECU(c);break}
+case 'Каталог сигналов':renderSignalDefinitions(c);break;
+case 'Каталог Toyota':renderToyotaCatalog(c);break;
+case 'Анализ HEX':renderTraceDecode(c);break;
+case 'Симулятор Health Check':renderHealthSimulator(c);break;
+case 'Покрытие ECU':renderCoverage(c);renderSignalCoverage(c);break;
+case 'Следующая проверка':renderNextCheck(c);break;
+case 'Health Check Cache':renderHealthCache(c,pendingHealth);pendingHealth=undefined;break;
+case 'Data List':{c.innerHTML=`<div class="card"><div class="row"><select id="rec">${dataRecords().map(r=>`<option value="${esc(r.id)}" ${selected===r.id?'selected':''}>${esc(r.ecu?.ecuName)} · ${esc(date(r))}</option>`).join('')}</select><input class="search" id="sq" placeholder="Поиск параметров, ID, единиц"></div><p>Значения сохранены GTS+; формула указана как метаданные, повторно не применяется.</p><div id="st"></div></div><div class="card" id="plotcard"><h2 id="plotname">Выберите параметр</h2><canvas id="plot" class="graph"></canvas><div class="row"><span class="sub" id="stats"></span><span class="spacer"></span><button id="export" disabled>CSV</button></div><pre id="meta"></pre></div>`;const draw=()=>{const m=new Map((data?.signalDataList||[]).map(x=>[x.signalId,x.dataList]));$('st').innerHTML=table(['ID','Параметр','Последнее','Ед.','Точек'],(data?.signalInfoList||[]).filter(x=>JSON.stringify(x).toLowerCase().includes($('sq').value.toLowerCase())).map(x=>tr([esc(x.signalId),esc(x.signalName),esc(m.get(x.signalId)?.at(-1)?.data),esc(x.unitName),esc(m.get(x.signalId)?.length||0)],`class="click" data-s="${Number(x.signalId)}"`)));$('st').querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>plotSignal(Number(b.dataset.s)))};draw();$('sq').oninput=draw;$('rec').onchange=async()=>{await choose($('rec').value);render()};break}
+case 'Поиск параметров':renderSignalSearch(c);break;
+case 'Engine / Hybrid':renderPowertrain(c);break;
+case 'HV Battery':renderBattery(c);break;
+case 'DDB Explorer':renderDDB(c);break;
+case 'Инженерный журнал':renderEngineeringLog(c);break;
+case 'DID Explorer':{c.innerHTML=`<div class="card"><h2>Наблюдавшиеся UDS DID</h2><p>Получены из GTSR. Не сопоставлены достоверно с названиями сигналов. Только справочник, отправка отключена.</p><div class="row"><input class="search" id="dq" placeholder="CAN ID / DID / направление"><button id="dcsv">CSV</button></div><div id="dt" style="margin-top:12px"></div></div>`;const draw=()=>{$('dt').innerHTML=table(did?.[0]||[],(did||[]).slice(1).filter(x=>x.join(' ').toLowerCase().includes($('dq').value.toLowerCase())).map(textrow))};draw();$('dq').oninput=draw;$('dcsv').onclick=()=>download('observed-did.csv',(did||[]).map(x=>x.map(csv).join(',')).join('\r\n'));break}
+case 'GTS+ / Import':c.innerHTML=`<div class="card"><h2>Режим GTS+ — сохранённые диагностические сессии</h2><p>Открой GTS+ отдельно, выполни Health Check / Data List, сохрани GTSE. Программа считывает файлы из UserData; прямой live API GTS+ пока не реализован.</p><div class="row"><input id="files" type="file" accept=".gtse" multiple><button class="primary" id="imp">Импортировать</button><button id="scan">Сканировать UserData</button></div><label class="row" style="margin-top:12px"><input type="checkbox" id="watch" ${watch?'checked':''}> Проверять UserData каждые 15 секунд</label><p id="impstatus"></p></div><div class="card"><h2>Сессии</h2>${sessionsTable()}</div>`;$('imp').onclick=async()=>{try{if(busy)return;busy=true;for(let f of $('files').files){let form=new FormData();form.append('file',f);await api('import',{method:'POST',body:form})}await refresh();render();notice('Импорт завершён')}catch(e){err(e)}finally{busy=false}};$('scan').onclick=scanNow;$('watch').onchange=e=>{watch=e.target.checked;clearInterval(watchTimer);if(watch){scanNow();watchTimer=setInterval(scanNow,15000)}};break;
+case 'Connection Manager':renderConnectionManager(c);break;
+case 'Симулятор подключения':renderConnectionSimulation(c);break;
+case 'Первое подключение':renderFirstConnection(c);break;
+case 'Toyota Live':renderToyotaLive(c);break;
+case 'J2534 / Live':renderLive(c);break;
+case 'Recording Replay':renderReplay(c,pendingReplay);pendingReplay=undefined;break;
+case 'История':c.innerHTML=`<div id="allSessions" class="card"></div><div id="sourceComparison" class="card"></div><div id="signalCompare" class="card"></div><div id="gtsrReports" class="card"></div><div class="card"><h2>Сохранённые записи</h2>${sessionsTable()}</div><div class="card"><h2>GTSR — события транспорта</h2><p>В двух сессиях повторялось отключение адаптера после Engine DID 0x1BDD. Причина не установлена. Не повторяется автоматически.</p><pre>${esc(JSON.stringify(state.catalog?.['gtsr-activity'],null,2))}</pre></div><div class="card"><h2>Отчёты GTSR</h2><pre>${esc(JSON.stringify(state.catalog?.['gtsr-summary'],null,2))}</pre></div>`;renderGTSR();renderSessionHistory();renderCompare();renderSourceComparison();break;
+case 'Журнал и проверка':renderDiagnostics(c);break;
+case 'Сравнение выездов':renderOutingComparison(c);break;
+case 'Пакет выезда':renderOutingZip(c);break;
+case 'Сверка GTSE / GTSR':renderTransportCheck(c);break;
+case 'Настройки':c.innerHTML=`<div class="card"><h2>Интерфейс</h2><label for="appLanguage">Язык интерфейса</label> <select id="appLanguage" aria-label="Language"></select><p>Автор: Andrei</p><label><input type="checkbox" id="debugVisibility" ${debugVisible?'checked':''}> Показывать инженерные инструменты (для дебага)</label><p id="debugVisibilityStatus" aria-live="polite"></p></div><div class="card"><h2>Среда</h2><p>Windows x64 + встроенные J2534 workers x86 и x64. Программа работает локально, без Python и .NET SDK.</p><p>Драйвер Autel: <code>${esc(link.driver)}</code></p><p>Порт приложения: автоматически, localhost. GTS+ 50105 отдельно.</p><p>ECU Write / Active Test / Flash: отсутствуют.</p></div><div class="card"><h2>Профиль</h2><pre>${esc(JSON.stringify(state.catalog?.['vehicle-profile'],null,2))}</pre></div><div class="card"><h2>Драйверы в реестре Windows</h2><div id="driverRegistry">Загрузка…</div></div><div class="card"><h2>Матрица возможностей адаптеров</h2><div id="adapterCapabilities">Загрузка…</div></div><div class="card"><h2>Снимок инвентаризации</h2><pre>${esc(JSON.stringify(state.catalog?.inventory,null,2))}</pre></div>`;bindDebugVisibility();bindAppLanguage();renderDrivers();renderAdapterCapabilities();break;}}
+async function renderSignalDefinitions(c){
+  c.innerHTML='<div class="card"><h2>Каталог сигналов и доказательств</h2><p>Локальные сигналы приложения и импортированные определения с происхождением. Внешние модели остаются кандидатами; этот каталог не меняет список прямого опроса.</p><div class="row"><input id="signalDefinitionFile" type="file" accept=".csv,.json,text/csv,application/json"><input id="signalDefinitionUrl" placeholder="URL репозитория/файла"><input id="signalDefinitionCommit" placeholder="Commit или tag"><input id="signalDefinitionLicense" placeholder="Лицензия"><button id="signalDefinitionImport">Импорт CSV как кандидаты</button><button id="signalDefinitionImportOBDb">Импорт OBDb JSON как кандидаты</button></div><p>OBDb scaling format импортируется как inert metadata и не исполняется. Запросы и CAN ID не добавляются в live allowlist.</p><p id="signalDefinitionStatus" aria-live="polite"></p></div><div class="card"><input id="signalDefinitionSearch" class="search" placeholder="Поиск по сигналу, ECU, источнику"></div><div class="card" id="signalDefinitionRows">Загрузка…</div>';
+  const status=$('signalDefinitionStatus'), file=$('signalDefinitionFile');
+  async function draw(){const [defs,index]=await Promise.all([api('signal-definitions'),api('signal-index')]);const local=(index.signals||[]).map(x=>({id:String(x.signalId??x.id??''),name:x.name||'',unit:x.unit||'',source:'Локальный GTSE',confidence:'confirmed-local',status:'Архивы приложения',vehicle:'FAW Toyota Corolla Cross HEV',market:'China',modelYear:'2026',engine:'M20G-FXS'}));const rows=[...local,...(defs.definitions||[])];const q=$('signalDefinitionSearch').value.trim().toLowerCase();const shown=rows.filter(x=>JSON.stringify(x).toLowerCase().includes(q));$('signalDefinitionRows').innerHTML=table(['ID / PID / DID','Сигнал','Единица','Источник','Commit','Лицензия','Команда / scaling metadata','Статус','Применимость'],shown.map(x=>textrow([x.id,x.name,x.unit,x.source+(x.sourceUrl?' · '+x.sourceUrl:''),x.commit,x.license,[x.requestId&&('TX '+x.requestId),x.responseId&&('RX '+x.responseId),x.request,x.frequency&&('freq '+x.frequency),x.format].filter(Boolean).join(' · '),x.status+' · '+x.confidence,[x.vehicle,x.market,x.modelYear,x.engine,x.notes].filter(Boolean).join(' / ')])));}
+  try{await draw()}catch(e){err(e)}$('signalDefinitionSearch').oninput=()=>draw().catch(err);$('signalDefinitionImport').onclick=()=>importSignalFile('csv');$('signalDefinitionImportOBDb').onclick=()=>importSignalFile('obdb');async function importSignalFile(kind){const f=file.files[0];if(!f){status.textContent='Выберите файл.';return}const body=new FormData();body.append('file',f);body.append('sourceUrl',$('signalDefinitionUrl').value);body.append('commit',$('signalDefinitionCommit').value);body.append('license',$('signalDefinitionLicense').value);try{const result=await api(kind==='obdb'?'signal-import-obdb':'signal-import',{method:'POST',body});status.textContent='Импортировано кандидатов: '+result.imported+'. Требуется ручная проверка применимости.';await draw()}catch(e){status.textContent=e.message}};
+}
+function renderToyotaCatalog(c){
+ c.innerHTML='<div class="card"><h2>Встроенный справочник toyo-cli</h2><p>Офлайн-каталог с данными Toyota для регионов NA, EU и JP. Он не подтверждает применимость к FAW China или калибровке M20G-FXS. Здесь доступны только локальные запросы к базе: ECU, Data List/DID, DTC и модели. Никаких запросов к автомобилю.</p><div class="grid"><div><span class="sub">База</span><div id="toyoInfo">Проверка…</div></div><div><span class="sub">Источник и ревизия</span><div id="toyoSource"></div></div></div></div><div class="card"><div class="row"><select id="toyoMode"><option value="search">Поиск по каталогу</option><option value="ecus">Список ECU</option><option value="vehicles">Модели автомобилей</option><option value="ecu-data">Сигналы / DID блока</option><option value="ecu-dtcs">DTC блока</option><option value="inspect">Подробности записи по ID</option><option value="status">Статистика базы</option></select><select id="toyoRegion"><option>NA</option><option>EU</option><option>JP</option></select><input id="toyoEcu" class="search" placeholder="ECU key или название" hidden><input id="toyoQuery" class="search" placeholder="Например: Corolla Cross, hybrid, steering"><button class="primary" id="toyoRun">Искать офлайн</button></div><p id="toyoStatus" aria-live="polite"></p></div><div id="toyoResults"></div>';
+ const mode=$('toyoMode'), ecu=$('toyoEcu'), query=$('toyoQuery'), button=$('toyoRun'), status=$('toyoStatus'), info=$('toyoInfo'), source=$('toyoSource'), results=$('toyoResults');
+ const updateMode=()=>{ecu.hidden=!['ecu-data','ecu-dtcs'].includes(mode.value);query.hidden=mode.value==='status';query.placeholder=mode.value==='inspect'?'ID результата поиска':mode.value==='ecu-data'?'Фильтр сигнала/DID (необязательно)':'Поисковая фраза'};
+ const show=payload=>{const data=payload.data;const rows=Array.isArray(data)?data:(data?.items||data?.records||data?.candidates||null);const header=rows?`<div class="card"><strong>${esc(rows.length)} записей</strong><span class="sub"> · ${esc(payload.region)} · toyo-cli ${esc(payload.release)}</span></div>`:'';const cards=(rows||[data]).map((row,index)=>{const title=row?.name||row?.ecu_name||row?.identifier||row?.key||row?.id||('Запись '+(index+1));const subtitle=[row?.kind,row?.ecu,row?.ecu_name,row?.detail].filter(Boolean).join(' · ');return '<details class="card"><summary>'+esc(title)+(subtitle?' <span class="sub"> · '+esc(subtitle)+'</span>':'')+'</summary><pre>'+esc(JSON.stringify(row,null,2))+'</pre></details>'}).join('');results.innerHTML=header+cards};
+ const run=async()=>{button.disabled=true;status.textContent='Запрос к локальной базе…';results.replaceChildren();try{const payload=await post('toyo-catalog',{mode:mode.value,region:$('toyoRegion').value,ecu:ecu.value,query:query.value});show(payload);status.textContent='Офлайн-результат · источник '+payload.source+' · commit '+payload.commit}catch(e){status.textContent=e.message}finally{button.disabled=false}};
+ mode.onchange=updateMode;button.onclick=run;query.onkeydown=ecu.onkeydown=e=>{if(e.key==='Enter')run()};updateMode();
+ api('toyo-catalog').then(x=>{if(!info.isConnected)return;info.textContent=x.available?'Доступна · '+(Number(x.size)/1048576).toFixed(1)+' МиБ · выпуск '+x.release:'База не найдена';source.textContent=x.source+' · '+x.commit+' · лицензия upstream не обнаружена'}).catch(e=>{info.textContent=e.message});
+}
+function renderTraceDecode(c){
+ c.innerHTML='<div class="card"><h2>Офлайн-анализ HEX</h2><p>Разбирает диагностический payload или ISO-TP single frame. Не угадывает адреса ECU и пары запроса/ответа.</p><label for="traceHex">HEX байты</label><textarea id="traceHex" rows="3" style="width:100%" placeholder="Например: 03 22 F1 81 или 04 7F 22 31"></textarea><div class="row"><button id="traceDecodeButton">Разобрать локально</button><span id="traceDecodeStatus" aria-live="polite"></span></div><pre id="traceDecodeResult" aria-live="polite"></pre></div><div class="card"><h2>ISO-TP multi-frame из сохранённых кадров</h2><p>Одна строка: CAN ID, направление RX/TX, байты HEX. Кадры сохраняют исходный порядок. Сборка ведётся отдельно для каждого явно заданного CAN ID и направления; пары запрос/ответ не предполагаются. Flow Control только показывается и никогда не отправляется.</p><textarea id="isotpFrames" rows="8" style="width:100%" placeholder="7E8,RX,10 0A 62 F1 81 01 02 03&#10;7E8,RX,21 04 05 06 07 08 09&#10;7E8,TX,30 00 00"></textarea><div class="row"><button id="isotpDecodeButton">Собрать сохранённые кадры</button><span id="isotpStatus" aria-live="polite"></span></div><pre id="isotpResult" aria-live="polite"></pre></div>';
+ $('traceDecodeButton').onclick=async()=>{try{const result=await post('trace-decode',{hex:$('traceHex').value});$('traceDecodeResult').textContent=JSON.stringify(result,null,2);$('traceDecodeStatus').textContent=result.error||('Уверенность: '+(result.confidence||'—')+' · транспорт: '+(result.transport||'payload'))}catch(e){$('traceDecodeStatus').textContent=e.message}};
+ $('isotpDecodeButton').onclick=async()=>{const status=$('isotpStatus'),rows=[];try{for(const [index,line] of $('isotpFrames').value.split(/\r?\n/).entries()){const value=line.trim();if(!value||value.startsWith('#'))continue;const parts=value.split(',');if(parts.length!==3)throw Error('Строка '+(index+1)+': ожидаются CAN ID, направление и HEX через запятые');rows.push({canId:parts[0].trim(),direction:parts[1].trim(),data:parts[2].trim()})}const result=await post('trace-isotp',{frames:rows});$('isotpResult').textContent=JSON.stringify(result,null,2);status.textContent=result.frameCount+' кадров · '+result.streamCount+' потоков · '+result.messageCount+' сообщений · неполных: '+result.incompleteCount+' · передача отключена'}catch(e){status.textContent=e.message}};
+}
+function addDiagnosticPackage(c){
+ const box=document.createElement('div');
+ box.className='card';
+ box.innerHTML='<h2>Диагностический пакет</h2><label><input type="checkbox"> Включить полный журнал запуска</label> <button>Экспорт JSON</button>';
+ c.prepend(box);
+ box.querySelector('button').onclick=async()=>{
+  try{const full=box.querySelector('input').checked;const packet=await api('diagnostic-package?includeLog='+(full?1:0));download('mytoyota-diagnostics.json',JSON.stringify(packet,null,2))}
+  catch(e){err(e)}
+ };
+}
+async function renderDiagnostics(c){c.innerHTML=`<div class="card"><h2>Проверка компонентов</h2><p>Красные ошибки блокируют соответствующий режим, но не мешают просмотру сохранённых данных.</p><button id="diagrefresh">Обновить</button><div id="checks" style="margin-top:12px"></div></div><div class="card"><h2>Общий журнал приложения</h2><p>До 5 файлов по 1 МиБ. Подробные измерения сохраняются отдельно в записях попыток.</p><p id="logpath"></p><div class="row"><select id="loglevel"><option value="">Все уровни</option><option>ERROR</option><option>WARN</option><option>INFO</option></select><input id="logsearch" class="search" placeholder="Поиск по сообщению, коду, компоненту"><button id="logexport">Экспорт текущего сеанса</button><a class="button" id="globalLogExport" href="api/global-log" download="mytoyota-global.jsonl">Скачать общий JSONL</a></div><div id="logrows" style="margin-top:12px"></div></div>`;let d;const draw=()=>{if(tab!=='Журнал и проверка'||!$('logrows')||!d)return;let es=d.log.entries||[],q=$('logsearch').value.toLowerCase(),level=$('loglevel').value;$('logrows').innerHTML=table(['Время','Уровень / код','Компонент','Сообщение','Что делать'],es.slice().reverse().filter(e=>(!level||level===e.level)&&JSON.stringify(e).toLowerCase().includes(q)).map(e=>tr([esc(e.time),`<span class="${e.level==='ERROR'?'error-red':e.level==='WARN'?'warn':'good'}">${esc(e.level)}</span><br><span class="sub">${esc(e.code)}</span>`,esc(e.component),esc(e.message),esc(e.action||'—')])));};const load=async()=>{try{d=await api('diagnostics');if(tab!=='Журнал и проверка'||!$('checks'))return;$('checks').innerHTML=table(['Статус','Компонент','Путь / результат','Решение'],d.checks.map(x=>tr([`<span class="${x.state==='ERROR'?'error-red':x.state==='WARN'?'warn':'good'}">${esc(x.state)}</span>`,esc(x.name),`<span style="overflow-wrap:anywhere">${esc(x.path||x.message)}</span>${x.path&&x.state!=='OK'?'<br>'+esc(x.message):''}`,esc(x.state==='OK'?'—':x.action)])));$('logpath').textContent=d.log.diskError?'Ошибка записи журнала: '+d.log.diskError+' (экспорт доступен из интерфейса)':d.log.path;draw()}catch(e){err(e)}};$('diagrefresh').onclick=load;$('logsearch').oninput=draw;$('loglevel').onchange=draw;$('logexport').onclick=()=>{if(d)download('mytoyota-log.jsonl',(d.log.entries||[]).map(e=>JSON.stringify(e)).join('\n'))};addDiagnosticPackage(c);await load()}
+
+async function renderDDB(c){c.innerHTML='<div class="card">Проверка структуры баз…</div>';try{let d=await api('ddb'),core=await api('core-research');if(tab!=='DDB Explorer')return;let valid=d.databases.filter(x=>!x.error);c.innerHTML=`<div class="grid">${metric('Базы',valid.length)}${metric('Таблицы',d.tableCount)}${metric('Записи',d.recordCount)}</div><div class="card"><h2>DDB Explorer · экспериментальный</h2><p>Структура таблиц проверена. Семантика полей и соответствие конкретным Toyota DID пока не подтверждены. Отправка запросов отсутствует.</p><div class="row"><select id="ddbFile">${valid.map(x=>`<option>${esc(x.name)}</option>`).join('')}</select><select id="ddbTable"></select></div><div id="ddbInfo"></div><div class="row"><button id="ddbPrev">Назад</button><span id="ddbPage"></span><button id="ddbNext">Далее</button></div><div id="ddbRecords" style="overflow:auto"></div></div><div class="card"><h2>Исследование Toyota Core</h2><p>Статический PE-анализ; DLL не выполнялись.</p>${table(['DLL','Архитектура','Экспортов','Несистемные зависимости'],(core?.libraries||[]).map(x=>textrow([x.name,x.architecture,x.exportCount,x.toyotaImports.join(', ')||'—'])))}</div>${d.databases.filter(x=>x.error).map(x=>`<div class="card">${esc(x.name)}: ${esc(x.error)}</div>`).join('')}`;if(!valid.length)return;let page=0;const pick=()=>valid.find(x=>x.name===$('ddbFile').value);const drawTables=()=>{$('ddbTable').innerHTML=pick().tables.map(t=>`<option value="${t.id}">#${t.id} · ${t.count} записей · ${t.recordSize} B</option>`).join('');page=0;draw()};let seq=0;async function draw(){let req=++seq;try{let v=await api('ddb-preview?name='+encodeURIComponent(pick().name)+'&table='+$('ddbTable').value+'&page='+page);if(tab!=='DDB Explorer'||req!==seq)return;$('ddbInfo').textContent=`Смещение таблицы: 0x${v.table.offset.toString(16)} · ${v.table.bytes} байт · запись ${v.table.recordSize} байт`;$('ddbPage').textContent=`${v.page+1} / ${v.pages}`;$('ddbPrev').disabled=v.page===0;$('ddbNext').disabled=v.page+1>=v.pages;$('ddbRecords').innerHTML=table(['№','Offset','HEX (raw)'],v.rows.map(r=>tr([esc(r.index),esc('0x'+r.offset.toString(16)),`<code style="white-space:normal;word-break:break-all">${esc(r.hex.match(/.{1,2}/g).join(' '))}</code>`])))}catch(e){err(e)}}$('ddbFile').onchange=drawTables;$('ddbTable').onchange=()=>{page=0;draw()};$('ddbPrev').onclick=()=>{if(page>0){page--;draw()}};$('ddbNext').onclick=()=>{page++;draw()};drawTables();initEngineeringDDB(c,d)}catch(e){err(e)}}
+
+async function renderHealthCache(c,endpoint='health-cache'){c.innerHTML='<div class="card">Чтение сохранённого кэша…</div>';try{let h=await api(endpoint);if(tab!=='Health Check Cache')return;let d=h.cache?.data;if(!d){c.innerHTML='<div class="card"><h2>Кэш недоступен</h2><pre>'+esc((h.warnings||[]).join('\n'))+'</pre></div>';return}let ec=d.ecu||[],monitor=ec.flatMap(e=>(e.monitor?.monitor01List||[]).flatMap(m=>(m.monitorResultList||[]).map(v=>[e.ecuInfo?.ecuName,m.monitorStatusInfo?.systemName,v.name,v.data,v.unit,v.description])));let tire=(d.tirePressure?.tirePressureInfo||[]).filter(v=>Number(v.data)>=0);c.innerHTML=`<div class="card"><h2>Сохранённый Health Check</h2><p>${esc(d.pcTime)} • ${esc(d.vin)}</p><p>${esc(h.path)}</p><p>Исторический снимок, не live. Отрицательное давление исключено как недостоверное; порядок колёс и тип давления не подтверждены.</p><button id="hcRefresh">Обновить кэш</button>${h.warnings?.length?'<pre>'+esc(h.warnings.join('\n'))+'</pre>':''}</div><div class="grid">${metric('ECU в кэше',ec.length)}${metric('Связь в снимке',ec.filter(e=>e.ecuInfo?.hasConnected===true).length)}${metric('DTC total',d.dtcTotalCount)}${metric('Monitor results',monitor.length)}</div><div class="card"><h2>TPMS · значения в кэше</h2><div class="grid">${tire.map(x=>metric('Sensor '+x.id,fmt(x.data),x.unit)).join('')}</div></div><div class="card"><h2>Электронные блоки</h2><input class="search" id="hcQ" placeholder="Поиск ECU / ID"><div id="hcTable"></div></div><div class="card"><h2>Результаты мониторинга</h2><p>Сохранённые значения и единицы, без интерпретации пригодности.</p>${table(['ECU','Монитор','Параметр','Значение','Единица','Описание'],monitor.map(textrow))}</div>`;let draw=()=>{$('hcTable').innerHTML=table(['ECU','ID','Bus ID','Group ID','DB index','Связь','CID','DTC','Описание'],ec.filter(e=>JSON.stringify(e.ecuInfo).toLowerCase().includes($('hcQ').value.toLowerCase())).map(e=>{let i=e.ecuInfo||{};return textrow([i.ecuName,i.ecuId,i.busId,i.groupId,i.dbIndex,i.hasConnected===true?'Да':i.hasConnected===false?'Нет':'—',(e.cid?.cidList||[]).map(x=>x.data).join(', '),i.hasConnected===true?e.dtc?.dtcList?.length:null,i.description])}))};$('hcQ').oninput=draw;$('hcRefresh').onclick=()=>renderHealthCache(c,endpoint);draw()}catch(e){err(e)}}
+function sessionsTable(){return table(['Дата','Функция','ECU','VIN','Файл'],(state.records||[]).map(r=>tr([esc(date(r)),esc(r.function),esc(r.ecu?.ecuName),`<span class="${r.vin!==state.catalog?.['vehicle-profile']?.vin?'warn':''}">${esc(r.vin)}${r.vin!==state.catalog?.['vehicle-profile']?.vin?' • проверить':''}</span>`,esc(r.source)])))}
+function csv(v){return '"'+String(v??'').replaceAll('"','""')+'"'}function download(name,content){const u=URL.createObjectURL((content instanceof Blob?content:new Blob([content],{type:'text/csv;charset=utf-8'})));const a=document.createElement('a');a.href=u;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(u),1000)}
+function plotSignal(id){const info=data?.signalInfoList?.find(x=>x.signalId===id),list=data?.signalDataList?.find(x=>x.signalId===id)?.dataList||[];if(!info)return;$('plotname').textContent=info.signalName;$('meta').textContent=JSON.stringify(info,null,2);const vals=list.map(x=>({x:Number(x.recordTime),y:String(x.data).trim()===''?NaN:Number(x.data)})).filter(x=>Number.isFinite(x.x)&&Number.isFinite(x.y));let canvas=$('plot'),w=canvas.clientWidth,h=240;canvas.width=w*devicePixelRatio;canvas.height=h*devicePixelRatio;let ctx=canvas.getContext('2d');ctx.scale(devicePixelRatio,devicePixelRatio);ctx.fillStyle='#0d1520';ctx.fillRect(0,0,w,h);if(vals.length){let min=Math.min(...vals.map(x=>x.y)),max=Math.max(...vals.map(x=>x.y)),a=vals[0].x,b=vals.at(-1).x;let left=65,right=w-18,top=18,bottom=h-30;ctx.strokeStyle='#28374a';ctx.fillStyle='#94a5ba';ctx.font='11px Segoe UI';for(let i=0;i<=4;i++){let y=top+(bottom-top)*i/4;ctx.beginPath();ctx.moveTo(left,y);ctx.lineTo(right,y);ctx.stroke();ctx.fillText(fmt(max-(max-min)*i/4,3),4,y+4)}ctx.strokeStyle='#60a5fa';ctx.lineWidth=2;ctx.beginPath();vals.forEach((v,i)=>{let x=left+(right-left)*(v.x-a)/(b-a||1),y=max===min?(top+bottom)/2:bottom-(bottom-top)*(v.y-min)/(max-min);i?ctx.lineTo(x,y):ctx.moveTo(x,y)});ctx.stroke();ctx.fillText('0 ms',left,h-8);ctx.fillText((b-a)+' ms',Math.max(left,right-55),h-8);$('stats').textContent=`${vals.length} точек · min ${fmt(min,4)} · max ${fmt(max,4)} · ${info.unitName||''}`}else{$('stats').textContent='Нет числовых значений'}$('export').disabled=false;$('export').onclick=()=>download('signal-'+id+'.csv','seq,recordTime,savedValue\r\n'+list.map(x=>[x.seqNumber,x.recordTime,x.data].map(csv).join(',')).join('\r\n'))}
+async function renderSignalSearch(c){
+ const card=document.createElement('div');
+ card.className='card';
+ card.innerHTML='<input class="search" placeholder="Название, Signal ID, ECU или единица" aria-label="Поиск параметров"><p aria-live="polite"></p><div></div>';
+ c.replaceChildren(card);
+ const q=card.querySelector('input'), status=card.querySelector('p'), view=card.querySelector('div');if(pendingSignalSearch){q.value=pendingSignalSearch;pendingSignalSearch=null}
+ try{
+  const all=await api('signal-index');
+  if(!card.isConnected)return;
+  all.sort((a,b)=>String(a.name||'').localeCompare(String(b.name||''))||String(a.source).localeCompare(String(b.source)));
+  const draw=()=>{
+   const words=q.value.toLowerCase().trim().split(/\s+/);
+   const matches=all.filter(x=>words.every(word=>[x.name,x.id,x.ecu,x.unit,x.source].join(' ').toLowerCase().includes(word)));
+   const shown=matches.slice(0,200);
+   status.textContent=matches.length+' результатов'+(matches.length>shown.length?' · показаны первые '+shown.length:'');
+   const openable=new Set(dataRecords().map(r=>r.id));
+   view.innerHTML=table(['Параметр','Signal ID','Единица','ECU','Файл',''],shown.map((x,i)=>tr([
+    esc(x.name),esc(x.id),esc(x.unit),esc(x.ecu),esc(x.source),'<button data-signal-index="'+i+'">'+(openable.has(x.record)?'График':'JSON')+'</button>'
+   ])));
+   view.querySelectorAll('[data-signal-index]').forEach(btn=>btn.onclick=async()=>{
+    const signal=shown[+btn.dataset.signalIndex];
+    if(!openable.has(signal.record)){
+     try{const result=await api('record?id='+encodeURIComponent(signal.record));
+      const points=result.data?.signalDataList?.find(x=>x.signalId===signal.id)?.dataList||[];
+      download('signal-'+signal.id+'.json',JSON.stringify({parameter:signal,samples:points},null,2));
+     }catch(e){status.textContent=e.message}
+     return;
+    }
+    selected=signal.record;
+    await switchTab('Data List');
+    if(tab==='Data List'&&record?.id===signal.record)plotSignal(signal.id);
+   });
+  };
+  q.oninput=draw;draw();
+ }catch(e){if(card.isConnected)status.textContent=e.message}
+}
+function renderDashboard(c){
+ const profile=state.catalog?.['vehicle-profile']||{};
+ c.innerHTML='<section class="card dashboard-hero"><div><div class="sub">АВТОМОБИЛЬ · ЛОКАЛЬНЫЙ ПРОФИЛЬ</div><h2>'+esc(profile.manufacturer||'Toyota')+' '+esc(profile.model||'Corolla Cross HEV')+'</h2><p>'+esc(profile.modelYear||'2026')+' · '+esc(profile.modelFamily||'MXGH1#')+' · VIN '+esc(profile.vin)+'</p><p id="overviewHealth">Загрузка последнего сохранённого отчёта…</p></div><div class="dashboard-actions"><button class="primary" data-go="Первое подключение">Начать проверку</button><button data-go="Блоки автомобиля">Блоки автомобиля</button><button data-go="История">История</button></div></section>'+
+ '<div class="grid" id="overviewMetrics"><div class="card">Загрузка сведений…</div></div><details class="card stats-panel"><summary>Техническая статистика архивов</summary><div class="grid">'+metric('Архивы GTSE',state.archives)+metric('Параметры GTSE',state.signals)+metric('Измерения GTSE',state.samples)+'</div><p>Локальный индекс импортированных файлов; это не текущие показания автомобиля.</p></details><section class="card"><h2>Быстрые действия</h2><div class="dashboard-actions"><button data-go="Данные автомобиля">Данные автомобиля</button><button data-go="GTS+ / Import">Импорт GTS+</button><button data-go="HV Battery">Батарея</button><button data-go="Журнал и проверка">Проверка компонентов</button></div></section>';
+ c.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>switchTab(b.dataset.go));updateOverviewEvidence();
+}
+async function updateOverviewEvidence(){
+ const line=$('overviewHealth'),box=$('overviewMetrics');
+ try{
+  const [v,cov]=await Promise.all([api('vehicle-evidence'),api('coverage')]);if(!line?.isConnected||!box?.isConnected)return;
+  const h=v.latestHealth||{}, review=v.review||{}, pdf=review.attachedPDF||{},battery=review.hvBatterySnapshot, sameHealth=review.healthCheck?.time===h.time;
+  const tile=(label,value,detail)=>'<div class="card metric-card"><div class="sub">'+esc(label)+'</div><div class="dashboard-value">'+esc(value)+'</div><div class="dashboard-meta">'+esc(detail)+'</div></div>';
+  line.textContent='Последний Health Check: '+(h.time||'дата недоступна')+' · источник: '+(cov.healthPath?String(cov.healthPath).split(/[\\/]/).at(-1):'неизвестен')+' · исторический отчёт';line.title=cov.healthPath||'';
+  const reportTime=pdf.healthLocalTime||pdf.printLocalTime||'дата не указана';
+  const batteryRecord=dataRecords().filter(r=>r.ecu?.ecuName==='HV Battery').find(r=>r.source===battery?.file||(r.sources||[]).includes(battery?.file));
+  const stamp=battery?.file?.match(/(20\d{2})(\d{2})(\d{2})[-_](\d{2})(\d{2})(\d{2})/);
+  const batteryTime=batteryRecord?date(batteryRecord):stamp?`${stamp[1]}-${stamp[2]}-${stamp[3]} ${stamp[4]}:${stamp[5]}:${stamp[6]} (по имени файла)`:'дата не указана';
+  const batterySource=battery?'Архив GTSE · '+batteryTime+' · '+battery.file:'Нет сохранённого снимка';
+  box.innerHTML=tile('Пробег',pdf.odometerKm!=null?pdf.odometerKm+' км':'—','PDF Health Check · '+reportTime)+
+   tile('Результат Health Check',h.dtc!=null?'DTC: '+h.dtc:'Нет данных','Отчёт · '+(h.time||'дата неизвестна'))+
+   tile('Ответили блоки',cov.connected!=null?cov.connected+' / '+(cov.ecus||[]).length:'—','Health Check · '+(cov.time||'дата неизвестна'))+
+   tile('Заряд HV-батареи',battery?.socPct!=null?fmt(battery.socPct,1)+' %':'—',batterySource)+
+   tile('Напряжение HV',battery?.hvVoltageV!=null?fmt(battery.hvVoltageV,0)+' В':'—',batterySource)+
+   tile('Состояние батареи','Не оценено','Заряд не является оценкой исправности. '+batterySource);
+ }catch(e){if(line?.isConnected)line.textContent='Не удалось загрузить сведения: '+e.message}
+}
+function showRecordedEngine(target,review){
+ const sessions=(review.obdSessions||[]).filter(x=>x.samples>0);
+ const points=sessions.reduce((sum,v)=>sum+v.samples,0);
+ if(!sessions.length){target.remove();return}
+ target.innerHTML='<h2>Engine · прямое чтение подтверждено</h2><p>OBD‑II Mode 01 · '+esc(sessions.length)+' сеансов · '+esc(points)+' сохранённых точек</p>'+
+  table(['Параметр','Минимум','Максимум','Последнее','Единица','Точек'],Object.entries(review.obdParameterSummary||{}).map(([name,p])=>textrow([name,fmt(p.min),fmt(p.max),fmt(p.last),p.unit,p.count])))+
+  table(['Начало записи','Измерений','Файл'],sessions.map((x,i)=>tr([esc(x.first),esc(x.samples),'<button data-engine-record="'+i+'">Открыть Replay</button>'])))+
+  '<p>Диапазоны относятся к сохранённым сеансам. <button id="engineLiveLink">Открыть J2534 Live</button></p>';
+ target.querySelector('#engineLiveLink').onclick=()=>switchTab('J2534 / Live');
+ target.querySelectorAll('[data-engine-record]').forEach(b=>b.onclick=()=>{pendingReplay=sessions[+b.dataset.engineRecord].name;switchTab('Recording Replay')});
+}
+async function renderVehicleEvidence(c){
+ const panel=document.createElement('div');panel.className='card';panel.textContent='Чтение сохранённых данных…';c.replaceChildren(panel);
+ try{
+  const v=await api('vehicle-evidence');if(!panel.isConnected)return;
+  const review=v.review,h=v.latestHealth,transport=v.transport, battery=review.hvBatterySnapshot;
+  const coverage=Object.entries(review.gtsDataLists||{}).sort(([a],[b])=>a.localeCompare(b));
+  const archiveRows=(transport.reports||[]).map(r=>[
+   String(r.paths[0]).split(/[\\/]/).at(-1),r.paths.length,r.communication.reduce((n,log)=>n+log.rows,0),
+   r.communication.flatMap(log=>log.engine1BDD).map(e=>e.msUntilDisconnect!=null?e.msUntilDisconnect+' мс':'—').join(', ')
+  ]);
+  const groups=h.can?.cgwCanBusCtgrInfoList||[],can=h.can?.cgwCanBusCheckList||[];
+  const abs=review.healthCheck?.time===h.time?review.attachedPDF?.displayedAbsoluteTirePressureKPa||[]:[];
+  const p=h.tpms?.tirePressureInfo||[];
+  panel.innerHTML='<h2>Проверенные данные автомобиля</h2><p>Сохранённые OBD‑II, GTSE и GTSR. Последний Health Check '+esc(h.time)+' · '+esc(h.ecus)+' ECU · DTC '+esc(h.dtc)+'.</p>'+
+   '<div id="directEvidence"></div><h3>Data List GTS+</h3>'+table(['ECU','Уникальных записей','Макс. параметров в записи','Точек'],coverage.map(([name,x])=>textrow([name,x.records,x.parameters,x.measurements])))+
+   (battery?'<h3>HV Battery · сохранённый снимок</h3>'+table(['Показатель','Значение'],[
+    ['Напряжение, В',battery.hvVoltageV],['SOC, %',fmt(battery.socPct)],['Ячейки с напряжением',battery.cellVoltage.cells],
+    ['Ячейки с сопротивлением',battery.cellResistance.cells],['Температурные датчики',battery.temperature.sensors],
+    ['Ток для гибридного управления, А',fmt(battery.currentForHVControl.minA)+'–'+fmt(battery.currentForHVControl.maxA)]
+   ].map(textrow)):'')+
+   '<h3>CAN Bus Check · статусы GTS+</h3>'+table(['Сегмент по GTS+','Позиция','Текущий статус из отчёта','Прошлый статус из отчёта'],can.map(x=>textrow([
+    groups.find(g=>g.categoryId===x.categoryId)?.busName??x.categoryId,x.systemName,x.currentConnection,x.histConnection
+   ])))+
+   '<h3>TPMS · снимок</h3>'+table(['Датчик','Кэш, кПа','PDF, кПа abs'],p.map((x,i)=>textrow([x.id,x.data>=0?fmt(x.data):null,abs[i]])))+
+   '<h3>GTSR · архивы обмена</h3>'+table(['Архив','Локальных экземпляров при сверке','Строк связи','Обрыв после Engine 0x1BDD'],archiveRows.map(textrow))+
+   '<p>Статусы CAN сохранены в кодах GTS+. Адреса и ответы отдельных журналов доступны в «Истории».</p><button id="vehicleEvidenceJson">Экспорт JSON</button>';
+  showRecordedEngine($('directEvidence'),review);
+  $('vehicleEvidenceJson').onclick=()=>download('vehicle-evidence.json',JSON.stringify(v,null,2));
+ }catch(e){if(panel.isConnected)panel.textContent=e.message}
+}
+async function renderPowertrain(c){
+ initPowertrainDashboard(c);
+ const dashboard=c.querySelector('#powertrainDashboard');
+ const modules=[['Engine',/engine/i],['Hybrid',/hybrid|motor generator|hv battery/i]];
+ const existing=document.createElement('div');c.append(existing);existing.innerHTML=modules.map(([label,pattern])=>{
+  const sessions=dataRecords().filter(r=>pattern.test(r.ecu?.ecuName||''));
+  return '<div class="card"><h2>'+label+'</h2>'+(sessions.length?table(['ECU','Записано','Файл','Данные'],sessions.map(r=>tr([
+   esc(r.ecu?.ecuName),esc(date(r)),esc(r.source),'<button data-power-record="'+esc(r.id)+'">Data List</button>'
+  ]))):'<p>Сохранённых Data List для этого блока пока нет.</p>')+'</div>';
+ }).join('');
+ c.querySelectorAll('[data-power-record]').forEach(b=>b.onclick=()=>{selected=b.dataset.powerRecord;switchTab('Data List')});
+ const evidence=document.createElement('div');
+ evidence.className='card';
+ c.append(evidence);
+ try{
+  const [result,vehicle]=await Promise.all([api('toyota-evidence'),api('vehicle-evidence')]);
+  if(evidence.isConnected){
+   const direct=document.createElement('div');direct.className='card';evidence.before(direct);showRecordedEngine(direct,vehicle.review);
+   const current=(vehicle.transport.reports||[]).find(r=>r.paths.some(p=>p.endsWith('20261206165858669.gtsr')));
+   const rows=(current?.communication||[]).flatMap(l=>l.udsPositiveReplies.filter(x=>x.can==='00000708').map(x=>textrow(['0x'+x.did,x.count,'Полный ответ в GTSR'])));
+   if(rows.length){
+    const gts=document.createElement('div');gts.className='card';evidence.before(gts);
+    gts.innerHTML='<h2>Engine · наблюдения GTS+</h2><p>Сохранённый обмен 0x700 → 0x708. Значения этих DID ещё не декодированы. 0x1BDD исключён из опроса.</p>'+table(['DID','Ответов','Статус'],rows);
+   }
+
+  }
+  const item=result?.candidate;
+  if(!evidence.isConnected||!item){evidence.remove();return}
+  evidence.innerHTML='<h2>Ток HV-батареи · подтверждение источника</h2>'+table(['Источник','Signal ID','Точек','Статус'],[
+   textrow(['GTSE '+item.archiveId,item.signal.signalId,item.points,'Метаданные и сохранённые значения. DID не подтверждён.'])
+  ]);
+ }catch(e){if(evidence.isConnected)evidence.textContent=e.message}
+
+}
+
+const factoryData={
+ 'Master Switch':['LIN через Main Body ECU. В кузовном блоке доступен статус связи STOP/OK. B120687 означает потерю сообщений водительского переключателя.','Кнопки стёкол (D Door P/W Auto SW, P Door P/W Auto SW, RR/RL Door P/W Auto SW), Window Lock Switch Status и Number of Trouble Codes.','RM1000000029E1C · RM1000000029E1G · RM100000002CV9G'],
+ 'Main Body':['Этот кузовной ECU контролирует связь с водительским Master Switch по LIN.','Статус связи с Master Switch (STOP/OK) и сигналы стеклоподъёмников.','RM1000000029E1C · RM1000000029E1G'],
+ 'Navigation System':['Группа GTS Display and Navigation (AVN), головное устройство на CAN.','Vehicle Speed, Battery Voltage, Reverse Range Signal, Ignition Switch, Parking Brake и Total Distance Traveled.','RM0000003TPCNVV · RM1000000029ZST'],
+ 'Circumference Monitoring Camera Control Module':['Группа GTS Panoramic View Monitor / Circumference Monitoring Camera Control Module, CAN-ветвь Parking Assist ECU. Наличие зависит от оснащения.','Steering Angle, Vehicle Speed, Wheel Speed Sensor Invalid, ACC Terminal Voltage и IG Terminal Voltage.','RM0000003TPDU2C · RM0000003TPCDTF · RM0000003TPCNVI'],
+ 'Back Door':['Группа GTS Back Door относится к ECU электропривода. Наличие зависит от оснащения.','Back Door Lock Status, Half Latch Switch, Pawl Switch, PBD Close Switch и Kick Sensor Function.','RM100000002C0L4 · RM100000001ZJKS · RM0000003TPCNVI'],
+ 'HV Battery':['Заводской Data List различает общий ток тяговой батареи и каналы её контроллера.','Общий ток, основной и дополнительный каналы тока, напряжения датчика и его смещения.','RM0000003TPD2EO · RM100000002BTKD'],
+};
+function factorySection(name){
+ const item=factoryData[name];
+ if(!item)return '';
+ const [network,signals,docs]=item;
+ return '<section class="ecu-route-hint" aria-label="Заводской справочник FAW"><h4>Заводской справочник FAW</h4><p>'+esc(network)+'</p><p><strong>Параметры для сверки.</strong> '+esc(signals)+'</p><small>MXGH10L-BHXJBC · 2025.10 · '+esc(docs)+'</small><p class="sub">Справочные данные. Доступность прямого чтения определяется отдельно для каждого параметра.</p></section>';
+}
+
+const factorySignalNames={
+ 'Main Body':['Communication Master Switch'],
+ 'Master Switch':['D Door P/W Auto SW','P Door P/W Auto SW','RR Door P/W Auto SW','RL Door P/W Auto SW','Window Lock Switch Status','Number of Trouble Codes'],
+ 'Navigation System':['Vehicle Speed','Battery Voltage','Reverse Range Signal','Ignition Switch','Parking Brake','Total Distance Traveled'],
+ 'Circumference Monitoring Camera Control Module':['Steering Angle','Vehicle Speed','Wheel Speed Sensor Invalid','ACC Terminal Voltage','IG Terminal Voltage'],
+ 'Back Door':['Back Door Lock Status','Half Latch Switch','Pawl Switch','PBD Close Switch','Kick Sensor Function'],
+ 'HV Battery':['Hybrid/EV Battery Voltage','Hybrid/EV Battery Current','Hybrid/EV Battery Current for Hybrid/EV Battery Control','Hybrid/EV Battery Current for Hybrid/EV Battery Control (Sub)','Hybrid/EV Battery Current Sensor Voltage for Hybrid/EV Battery Control','Hybrid/EV Battery Current Sensor Voltage for Hybrid/EV Battery Control (Sub)'],
+};
+async function renderSignalCoverage(c){
+ const panel=document.createElement('section');panel.className='card';c.append(panel);
+ panel.innerHTML='<h2>Карта параметров по блокам</h2><p aria-live="polite">Сверяем записи GTSE…</p><select aria-label="Блок для сверки параметров"></select><div></div>';
+ const status=panel.querySelector('p'), select=panel.querySelector('select'), out=panel.querySelector('div');
+ try{
+  const [snapshot,mapping]=await Promise.all([api('coverage?signals=1'),api('ecu-routes')]);
+  if(!panel.isConnected)return;
+  const routes=new Set(mapping.routes.map(r=>r.id+'|'+r.name));
+  const ecus=snapshot.ecus;
+  status.textContent=ecus.length+' блоков · '+ecus.filter(e=>e.signals.some(x=>x.points>0)).length+' с измерениями GTSE. Сверка FAW выполнена по точным названиям включённых параметров. F181 читает калибровку.';
+  select.add(new Option('Все блоки','all'));
+  ecus.forEach((e,i)=>select.add(new Option(e.name,String(i))));
+  select.onchange=()=>{
+   if(select.value==='all'){
+    out.innerHTML=table(['Блок','Data List','Сигналов с данными','FAW · точные совпадения','Прямое чтение'],ecus.map(e=>{
+     const saved=new Set(e.signals.filter(x=>x.points>0).map(x=>x.name)), reference=factorySignalNames[e.name];
+     const direct=e.name==='Engine'?'Mode 01 · 8 параметров подтверждены':null;
+     const route=routes.has(e.id+'|'+e.name)?'F181 · калибровка':null;
+     return textrow([e.name,e.dataLists,saved.size,reference?reference.filter(n=>saved.has(n)).length+' / '+reference.length:factoryData[e.name]?'Справка о связи':'—',[direct,route].filter(Boolean).join(' · ')||'—']);
+    }));
+    return;
+   }
+   const e=ecus[Number(select.value)], reference=new Set(factorySignalNames[e.name]||[]), got=new Set(e.signals.filter(x=>x.points>0).map(x=>x.name));
+   out.innerHTML=factorySection(e.name)+table(['Signal ID','Параметр GTSE','Единица','Точек','Заводская сверка'],e.signals.map(x=>textrow([x.id,x.name,x.unit,x.points,reference.has(x.name)?'Точное название':'—'])))+
+    (reference.size?'<p>Параметры FAW без значений в GTSE.</p>'+table(['Параметр'],[...reference].filter(n=>!got.has(n)).map(n=>textrow([n]))):'');
+  };
+  select.onchange();
+ }catch(e){status.textContent=e.message}
+}
+const nextChecks=[
+ ['Master Switch','Проверить Main Body Data List в GTS. Сохранить Communication Master Switch (LIN STOP/OK) и состояния кнопок. Затем сверить результат кандидата с этими данными. Ответ KWP сам по себе не идентифицирует ECU.'],
+ ['Navigation System','Сверить ветвь Display and Navigation (AVN) в CAN Bus Check. Сохранить Data List с Battery Voltage и Reverse Range Signal, если блок отвечает.'],
+ ['Circumference Monitoring Camera Control Module','Сначала проверить наличие камер 360° по оснащению и статус блока в Health Check, затем сверить PVM в CAN Bus Check. При наличии сохранить собственную группу Data List, включая Steering Angle и статус обмена.'],
+ ['Back Door','Сначала установить, оснащён ли автомобиль электроприводом, и проверить статус Back Door в Health Check. При наличии проверить ECU Back Door и сохранить состояния замка, защёлки и кнопок.'],
+];
+let nextSelectedECU;
+async function renderNextCheck(c){
+ c.innerHTML='<section class="card"><h2>Следующая проверка</h2><p>Сначала сохраните Health Check и нужные Data List в GTS+. Перед проверкой маршрута через Autel завершите сеанс GTS+.</p><p><strong>Порядок:</strong> сохраните Health Check, затем Data List по списку ниже. Запишите результат и точное имя каждого файла. До прямого подключения закройте GTS+ и его фоновые процессы.</p><button id="printNext" title="Открывает печать памятки: можно распечатать её или сохранить как PDF и заполнить поля после проверки.">Печать памятки</button><p id="nextStatus" aria-live="polite">Загрузка Health Check…</p><div id="nextChecks"></div><div class="row"><button data-go="Блоки автомобиля">Открыть карточки блоков</button><button data-go="Recording Replay">Открыть результаты в Replay</button><button data-go="Журнал и проверка">Открыть журнал</button></div></section>';
+ $('printNext').onclick=()=>window.print();
+ c.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>switchTab(b.dataset.go));
+ const status=$('nextStatus'), out=$('nextChecks');
+ try{
+  const snapshot=await api('coverage');
+  if(!out.isConnected)return;
+  status.textContent='Сохранённый Health Check · '+(snapshot.time||'дата неизвестна');
+  out.innerHTML=table(['Блок','Ответ в Health Check','Data List','Что сохранить или проверить','Результат / имя файла','Карточка'],nextChecks.map(([name,task],i)=>{
+   const ecu=snapshot.ecus.find(e=>e.name===name);
+   return tr([name,ecu?.connected===true?'Ответил':ecu?.connected===false?'Без ответа':'Нет записи в снимке',ecu?.dataLists??'—',task,'________________________'].map(esc).concat(ecu?'<button data-next-ecu="'+i+'">Открыть блок</button>':'—'));
+  }));
+  out.querySelectorAll('[data-next-ecu]').forEach(b=>b.onclick=()=>{nextSelectedECU=nextChecks[Number(b.dataset.nextEcu)][0];switchTab('Блоки автомобиля')});
+ }catch(e){status.textContent=e.message}
+}
+function batteryPowerPoints(capture){
+ const infos=capture.signalInfoList||[], values=capture.signalDataList||[];
+ const find=(name,unit)=>infos.find(x=>x.signalName===name&&x.unitName===unit)?.signalId;
+ const timedPoints=id=>{
+  const points=new Map(), duplicate=new Set();
+  if(id==null)return points;
+  for(const p of values.find(x=>x.signalId===id)?.dataList||[]){
+   if(p.recordTime==null||!String(p.recordTime).trim()||p.data==null||!String(p.data).trim())continue;
+   const time=Number(p.recordTime), value=Number(p.data);
+   if(!Number.isFinite(time)||time<0||!Number.isFinite(value))continue;
+   if(points.has(time))duplicate.add(time);
+   points.set(time,value);
+  }
+  for(const time of duplicate)points.delete(time);
+  return points;
+ };
+ const voltage=timedPoints(find('Hybrid/EV Battery Voltage','V'));
+ const current=timedPoints(find('Hybrid/EV Battery Current','A'));
+ return [...voltage].filter(([t,v])=>v>0&&current.has(t)).map(([t,v])=>({recordTime:t,voltage:v,current:current.get(t),data:v*current.get(t)/1000})).filter(p=>Number.isFinite(p.data)).sort((a,b)=>a.recordTime-b.recordTime);
+}
+function appendBatteryPower(c,initialId){
+ const panel=document.createElement('section');panel.className='card';panel.id='batteryPower';c.append(panel);
+ panel.innerHTML='<h2>Мощность HV-батареи · запись GTSE</h2><p>Напряжение × общий ток по одинаковым отметкам времени. Знак сохраняется как в GTSE; направление заряда и разряда ещё не сверено.</p><select aria-label="Запись батареи для графика"></select> <button id="batteryPowerExport" disabled>CSV мощности</button><p aria-live="polite"></p><canvas class="graph" aria-label="Мощность батареи в кВт" hidden></canvas>';
+ const select=panel.querySelector('select'), status=panel.querySelectorAll('p')[1], graph=panel.querySelector('canvas'), button=panel.querySelector('button');
+ const vin=state.catalog?.['vehicle-profile']?.vin;
+ const records=dataRecords().filter(r=>r.ecu?.ecuName==='HV Battery'&&r.vin===vin).slice().reverse();
+ for(const r of records)select.add(new Option(date(r)+' · '+r.source,r.id));
+ if(!records.length){select.disabled=true;status.textContent='Нет подходящих записей HV Battery.';return;}
+ if(records.some(r=>r.id===initialId))select.value=initialId;
+ select.onchange=async()=>{
+  const id=select.value;button.disabled=true;graph.hidden=true;status.textContent='Сверяем отметки времени…';
+  try{
+   const response=await api('record?id='+encodeURIComponent(id));
+   if(!panel.isConnected||select.value!==id)return;
+   const points=batteryPowerPoints(response.data);
+   status.textContent=points.length?points.length+' синхронных пар · последняя точка '+fmt(points.at(-1).data,3)+' кВт':'Нет синхронных пар общего тока (A) и напряжения (V).';
+   if(!points.length)return;
+   drawComparisonGraph(graph,[{samples:points}],['Мощность, кВт']);
+   button.disabled=false;
+   button.onclick=()=>download('hv-battery-power.csv','recordTimeMs,voltageV,currentA,powerKW\r\n'+points.map(p=>[p.recordTime,p.voltage,p.current,p.data].join(',')).join('\r\n'));
+  }catch(e){if(panel.isConnected&&select.value===id)status.textContent=e.message}
+ };
+ select.onchange();
+}
+function renderBattery(c){let r=dataRecords().filter(x=>x.ecu?.ecuName==='HV Battery').at(-1);if(!r||record?.id!==r.id){c.innerHTML='<div class="card">Нет сохранённой батареи.</div>';return}const idx=new Map((data.signalDataList||[]).map(x=>[x.signalId,x.dataList])),infos=data.signalInfoList||[];let count=Math.max(0,...Array.from(idx.values()).map(x=>x.length));let frame=count-1;const val=(id,n)=>{let x=idx.get(id)?.[n]?.data;if(x===undefined||String(x).trim()==='')return null;let v=Number(x);return Number.isFinite(v)?v:null};c.innerHTML=`<div class="card"><h2>HV Battery • ${esc(date(r))}</h2><p>Исторические значения. Слайдер выбирает индекс точки; фактические отметки отдельных сигналов могут отличаться.</p><label class="row">Точка <input id="frame" type="range" min="0" max="${Math.max(0,count-1)}" value="${Math.max(0,frame)}"><span id="fr"></span></label></div><div id="bat"></div>${factorySection("HV Battery")}`;const draw=()=>{let n=Number($('frame').value);$('fr').textContent=`${n+1}/${count}`;let cells=infos.filter(x=>/^Hybrid\/EV Battery Cell \d+ Voltage$/.test(x.signalName)).map(x=>({n:Number(x.signalName.match(/Cell (\d+)/)[1]),v:val(x.signalId,n)})).sort((a,b)=>a.n-b.n);let vs=cells.filter(x=>x.v!==null).map(x=>x.v);let delta=vs.length>1?(Math.max(...vs)-Math.min(...vs))*1000:null;
+ const temps=infos.filter(x=>/^Hybrid\/EV Battery Temperature \d+$/.test(x.signalName)).map(x=>[x.signalName,val(x.signalId,n),x.unitName,idx.get(x.signalId)?.[n]?.recordTime]);
+ const tiles=Array.from({length:60},(_,i)=>cells.find(x=>x.n===i+1)||{n:i+1,v:null});
+ const trends=['Hybrid/EV Battery Voltage','Hybrid/EV Battery SOC','Hybrid/EV Battery Current for Hybrid/EV Battery Control'].map(name=>{
+  const info=infos.find(x=>x.signalName===name);
+  const p=info&&idx.get(info.signalId)?.[n];
+  return [name,p?.recordTime,p?.data,info?.unitName];
+ });let resistance=infos.filter(x=>/^Hybrid\/EV Battery Cell \d+ Internal Resistance$/.test(x.signalName)).map(x=>({n:Number(x.signalName.match(/Cell (\d+)/)[1]),v:val(x.signalId,n)})).sort((a,b)=>a.n-b.n);$('bat').innerHTML=`<div class="grid">${metric('SOC',fmt(val(297,n)),'%')}${metric('Напряжение',fmt(val(288,n)),'В')}${metric('Разброс по доступным ячейкам',fmt(delta,2),'мВ')}${metric('Доступные ячейки',vs.length,'/ 60')}</div><div class="card"><h2>Напряжение ячеек</h2><div class="cells">${tiles.map(x=>`<div class="cell"><small>${x.n}</small>${fmt(x.v,4)}</div>`).join('')}</div></div><div class="card"><h2>Внутреннее сопротивление • мОм</h2><div class="cells">${resistance.map(x=>`<div class="cell"><small>${x.n}</small>${fmt(x.v===null?null:x.v*1000,2)}</div>`).join('')}</div></div><div class="card"><h2>Датчики температуры</h2>${table(['Параметр','Значение','Единица','Время в записи, мс'],temps.map(textrow))}</div><div class="card"><h2>История батареи · выбранная точка</h2>${table(['Параметр','Время в записи, мс','Значение','Единица'],trends.map(textrow))}<button id="batteryChart">График в Data List</button></div>`;$('batteryChart').onclick=()=>{selected=r.id;switchTab('Data List')}};$('frame').oninput=draw;draw();appendBatteryPower(c,r.id);initBatteryDashboard(c,r,data)}
+async function scanNow(){if(busy)return;busy=true;try{let r=await post('scan',{});await refresh();if(tab==='GTS+ / Import'){render();notice(`Проверено ${r.files} файлов; новых записей ${r.newRecords}; ошибок ${r.errors?.length||0}`)}}catch(e){err(e)}finally{busy=false}}
+let recordLiveOnConnect=true;
+function renderLive(c){c.innerHTML=`<div class="card" id="readiness"></div><div class="card"><h2>Autel MaxiFlash Bluetooth • J2534 04.04</h2><p>Закрой GTS+ и Autel-диагностику перед подключением. Начинай с проверки адаптера; автомобиль неподвижен, безопасно припаркован. Прямое чтение Mode 01 подтверждено на этом автомобиле. Показания появляются после Connect.</p><div class="row"><button id="probe">Проверить VCI</button><button id="connect" class="primary">Connect • OBD</button><button id="stop">Disconnect</button><button id="reconnect">Reconnect</button><label><input id="auto" type="checkbox" ${link.auto?'checked':''}> Авто-реконнект (до 3)</label><label><input id="recordOnConnect" type="checkbox" ${recordLiveOnConnect?'checked':''}> Записать с начала подключения</label></div><div class="row" style="margin-top:12px"><button id="recLive">${link.recording?'Остановить запись':'Запись телеметрии'}</button><span class="sub">${esc(link.recordName||'JSONL в recordings/')}</span></div><p id="livestate"></p><p id="pidCoverage"></p></div><div class="grid" id="livevalues"></div><div class="card"><h2>Журнал соединения</h2><pre id="events"></pre></div>`;const action=async(a,b={})=>{try{notice();await post('action',{action:a,...b});link=await api('link');updateLive()}catch(e){err(e)}};$('recordOnConnect').onchange=e=>{recordLiveOnConnect=e.target.checked};$('probe').onclick=()=>action('probe');$('connect').onclick=()=>action('obd',{auto:$('auto').checked,recordOnConnect:$('recordOnConnect').checked});$('stop').onclick=()=>action('stop');$('reconnect').onclick=async()=>{let auto=$('auto').checked,recordOnConnect=$('recordOnConnect').checked;await action('stop');for(let i=0;i<15;i++){await new Promise(r=>setTimeout(r,400));link=await api('link');if(link.state==='Offline'||link.state==='Probe complete'){await action('obd',{auto,recordOnConnect});return}}notice('Не удалось завершить старое соединение')};$('recLive').onclick=()=>action('record',{enable:!link.recording});renderReadiness();updateLive()}
+function updateLive(){if(tab!=='J2534 / Live'||!$('livestate'))return;updateProbeReadiness();let active=['Connecting','Connected','Reconnecting','Probing','Disconnecting'].includes(link.state);$('probe').disabled=active;$('connect').disabled=active;$('stop').disabled=!active;$('reconnect').disabled=link.state==='Disconnecting';$('recLive').disabled=link.state!=='Connected'&&!link.recording;$('recLive').textContent=link.recording?'Остановить запись':'Запись телеметрии';$('livestate').textContent=`${link.state||'Offline'} · ${link.last||''}`;$('livevalues').innerHTML=(link.state==='Connected'?link.values||[]:[]).map(x=>metric(x.name,fmt(x.value),x.unit)).join('')||'<div class="card">Нет текущих показаний</div>';const history=link.events||[],started=history.findLastIndex(x=>x.event==='connection'&&x.message==='Worker started'),bitmap=history.slice(Math.max(0,started)).findLast(x=>x.event==='ready');
+$('pidCoverage').textContent=bitmap?.advertisedPIDs?'ECU заявил PID '+bitmap.advertisedPIDs.join(', ')+' · опрос '+(bitmap.enabledPIDs.join(', ')||'—'):'';
+$('events').textContent=history.filter(x=>x.event!=='sample').slice(-120).map(x=>`${x.time||''} | ${x.message||x.operation||x.event}${x.code!==undefined?' | код '+x.code:''}${x.action?' | '+x.action:''}`).join('\n')}
+async function poll(){try{link=await api('link');$('conn').textContent=statusText[link.state]||link.state||'Отключено';$('conn').className=link.state==='Connected'?'good':link.state==='Reconnecting'?'warn':'';$('statusDot').classList.toggle('live',link.state==='Connected');$('globalRecord').textContent=link.recording?'● Запись идёт · '+String(link.recordName||'файл создаётся'):'Запись не ведётся';$('globalRecording').disabled=link.state!=='Connected'&&!link.recording;$('globalRecording').textContent=link.recording?'Остановить запись':'Начать запись';updateLive();updateFirstConnection();updateToyotaLive();updateECUBoardLive();updateConnectionManager()}catch(e){$('conn').textContent='App unavailable'}}
+$('exit').onclick=async()=>{if(confirm('Завершить приложение и отключить VCI?')){await post('action',{action:'exit'});document.body.innerHTML='<main><h1>Приложение завершает работу</h1><p>Окно можно закрыть.</p></main>'}};async function init(){try{await appLocale.loadLanguages();debugVisible=(await api('diagnostic-tabs').catch(()=>({visible:true}))).visible;const uiSettings=await api('ui-layout').catch(()=>({collapsed:false,language:'en'}));setSidebar(uiSettings.collapsed);await appLocale.setLanguage(uiSettings.language||'en');await refresh();await poll();nav();await switchTab('Обзор');setInterval(poll,1000)}catch(e){err(e)}}init();
+</script></body></html>
+
+
