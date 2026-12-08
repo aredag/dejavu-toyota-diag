@@ -1,0 +1,36 @@
+name: Windows validation
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.23.x'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.x'
+      - run: go test -count=1 ./...
+        working-directory: src
+      - run: go vet ./...
+        working-directory: src
+      - run: go build -trimpath -ldflags "-s -w -H windowsgui" -o ..\Portable\MyToyotaDiagnostics.exe .\cmd\app
+        working-directory: src
+      - run: python scripts\update_manifest.py
+      - run: python -m pip install websockets
+      - run: python scripts\smoke_api.py Portable\MyToyotaDiagnostics.exe
+      - run: python scripts\smoke_ui.py Portable\MyToyotaDiagnostics.exe "C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe"
+      - run: python scripts\collect_ui_copy.py Portable\MyToyotaDiagnostics.exe "C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe" scripts\ui-copy.json
+      - run: python scripts\audit_locales.py scripts\ui-copy.json src\cmd\app\locales\en.json
+        env:
+          PYTHONIOENCODING: utf-8
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dejavu-toyota-diag-portable-windows-x64
+          path: Portable/
+          if-no-files-found: error

@@ -1,0 +1,19 @@
+{
+  "profileId": "faw-corolla-cross-hev-2026",
+  "manufacturer": "FAW Toyota",
+  "model": "Corolla Cross Hybrid",
+  "modelYear": 2026,
+  "modelFamily": "MXGH10L-BHXJBC",
+  "engine": "M20G-FXS",
+  "market": "China",
+  "vin": "",
+  "adapter": {
+    "j2534Verified": false,
+    "canFdVerified": false
+  },
+  "capabilities": {
+    "writeEnabled": false,
+    "activeTestsEnabled": false,
+    "flashEnabled": false
+  }
+}

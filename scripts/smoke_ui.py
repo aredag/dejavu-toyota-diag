@@ -1,0 +1,91 @@
+"""Headless Edge smoke for English/Russian UI and offline ISO-TP analysis."""
+import json
+import subprocess
+import sys
+import tempfile
+import time
+from pathlib import Path
+from urllib.request import urlopen
+
+from websockets.sync.client import connect
+
+
+def run(exe: Path, edge: Path) -> None:
+    with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as temporary:
+        root = Path(temporary)
+        app = subprocess.Popen([str(exe), "-no-browser", "-data-root", str(root / "data")],
+                               stdout=subprocess.PIPE, text=True)
+        browser = None
+        try:
+            url = app.stdout.readline().strip()
+            browser = subprocess.Popen([str(edge), "--headless=new", "--remote-debugging-port=0",
+                                        "--no-first-run", "--disable-background-networking",
+                                        "--user-data-dir=" + str(root / "edge"), url],
+                                       stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+            active_port = root / "edge/DevToolsActivePort"
+            until = time.monotonic() + 15
+            while not active_port.exists() and time.monotonic() < until:
+                time.sleep(.1)
+            port = active_port.read_text().splitlines()[0]
+            page = next(x for x in json.load(urlopen(f"http://127.0.0.1:{port}/json/list"))
+                        if x["type"] == "page")
+            with connect(page["webSocketDebuggerUrl"], open_timeout=10) as ws:
+                sequence = 0
+
+                def evaluate(expression: str):
+                    nonlocal sequence
+                    sequence += 1
+                    ws.send(json.dumps({"id": sequence, "method": "Runtime.evaluate",
+                                        "params": {"expression": expression,
+                                                   "returnByValue": True,
+                                                   "awaitPromise": True}}))
+                    while True:
+                        message = json.loads(ws.recv(timeout=10))
+                        if message.get("id") == sequence:
+                            if "exceptionDetails" in message.get("result", {}):
+                                raise RuntimeError(message["result"]["exceptionDetails"])
+                            return message.get("result", {}).get("result", {}).get("value")
+
+                def wait(expression: str):
+                    deadline = time.monotonic() + 10
+                    while time.monotonic() < deadline:
+                        if evaluate(expression):
+                            return
+                        time.sleep(.1)
+                    raise AssertionError((expression, evaluate("document.documentElement.lang"),
+                                          evaluate("document.querySelector('#notice')?.textContent"),
+                                          evaluate("document.querySelector('#title')?.textContent"),
+                                          evaluate("document.querySelector('#content')?.innerText?.slice(0,500)"),
+                                          evaluate("Array.from(document.querySelectorAll('#nav .nav-section>span')).map(x=>x.textContent)"),
+                                          evaluate("document.body?.innerText?.slice(0,300)")))
+
+                wait("document.querySelectorAll('#nav button').length >= 20")
+                wait("document.documentElement.lang === 'en' && document.querySelector('#title')?.textContent === 'Overview'")
+                wait("Array.from(document.querySelectorAll('#nav button')).some(b=>b.textContent==='Settings')")
+                evaluate("Array.from(document.querySelectorAll('#nav button')).find(b=>b.textContent==='Settings').click()")
+                wait("document.querySelector('#appLanguage')?.value === 'en'")
+                wait("document.querySelector('#content')?.textContent.includes('Author: Andrei')")
+                evaluate("(()=>{const s=document.querySelector('#appLanguage');s.value='ru';s.dispatchEvent(new Event('change'))})()")
+                wait("document.documentElement.lang === 'ru' && document.querySelector('#title')?.textContent === 'Настройки'")
+                evaluate("document.querySelector('#nav button[data-tab=\"15\"]').click()")
+                wait("document.querySelector('#title')?.textContent === 'Анализ HEX'")
+                wait("Boolean(document.querySelector('#isotpFrames'))")
+                evaluate("(()=>{document.querySelector('#isotpFrames').value='7E8,RX,10 0A 62 F1 81 01 02 03\\n7E8,RX,21 04 05 06 07 08 09';document.querySelector('#isotpDecodeButton').click()})()")
+                wait("document.querySelector('#isotpResult')?.textContent.includes('62F18101020304050607')")
+                evaluate("switchTab('Настройки')")
+                wait("Boolean(document.querySelector('#appLanguage'))")
+                evaluate("(()=>{const s=document.querySelector('#appLanguage');s.value='en';s.dispatchEvent(new Event('change'))})()")
+                wait("document.documentElement.lang === 'en' && document.querySelector('#title')?.textContent === 'Settings'")
+                evaluate("switchTab('Connection Manager')")
+                wait("document.querySelector('#content')?.textContent.includes('OBD-II Mode 01')")
+                print("Edge smoke: English default, language switching, ISO-TP and OBD-II screens OK")
+        finally:
+            if browser:
+                browser.terminate()
+                browser.wait(timeout=5)
+            app.terminate()
+            app.wait(timeout=5)
+
+
+if __name__ == "__main__":
+    run(Path(sys.argv[1]).resolve(), Path(sys.argv[2]).resolve())

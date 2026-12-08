@@ -1,0 +1,60 @@
+"""Offline API smoke for the public build. No vehicle, local archives, or adapter is used."""
+import json
+import subprocess
+import sys
+import tempfile
+from pathlib import Path
+from urllib.error import HTTPError
+from urllib.request import Request, urlopen
+
+
+def run(exe: Path) -> None:
+    with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as temporary:
+        app = subprocess.Popen([str(exe), "-no-browser", "-data-root", temporary],
+                               stdout=subprocess.PIPE, text=True)
+        try:
+            base = app.stdout.readline().strip()
+            origin = "http://" + base.split("//", 1)[1].split("/", 1)[0]
+
+            def api(path: str, payload=None):
+                body = json.dumps(payload).encode() if payload is not None else None
+                request = Request(base + "api/" + path, data=body,
+                                  headers={"Origin": origin,
+                                           "Content-Type": "application/json"})
+                with urlopen(request, timeout=10) as response:
+                    return json.load(response)
+
+            assert api("ui-layout")["language"] == "en"
+            languages = json.loads(urlopen(base + "locales/index.json", timeout=10).read())
+            assert languages.get("en") == "English" and languages.get("ru") == "Русский", languages
+            assert json.loads(urlopen(base + "locales/en.json", timeout=10).read())
+            saved = api("ui-layout", {"language": "ru"})
+            assert saved["language"] == "ru" and api("ui-layout")["language"] == "ru"
+            api("ui-layout", {"collapsed": True})
+            layout = api("ui-layout")
+            assert layout["collapsed"] is True and layout["language"] == "ru"
+            try:
+                api("ui-layout", {"language": "xx"})
+            except HTTPError as error:
+                assert error.code == 400
+            else:
+                raise AssertionError("Unsupported locale was accepted")
+
+            trace = api("trace-isotp", {"frames": [
+                {"canId": "7E8", "direction": "RX", "data": "10 0A 62 F1 81 01 02 03"},
+                {"canId": "7E8", "direction": "RX", "data": "21 04 05 06 07 08 09"},
+            ]})
+            message = trace["streams"][0]["messages"][0]
+            assert message["status"] == "complete"
+            assert message["payload"] == "62F18101020304050607"
+            assert trace["txPerformed"] is False
+            catalog = api("toyo-catalog")
+            assert catalog["available"] is False
+            print("API smoke: locale persistence, ISO-TP replay, offline catalog status OK")
+        finally:
+            app.terminate()
+            app.wait(timeout=5)
+
+
+if __name__ == "__main__":
+    run(Path(sys.argv[1]).resolve())
