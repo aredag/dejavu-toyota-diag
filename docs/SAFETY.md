@@ -1,6 +1,8 @@
 # Safety boundary
 
 - Standard OBD-II Mode 01 is the supported live diagnostic path. It checks the reported PID bitmap and reads only supported engine parameters through a registered J2534 driver.
+- Historical user reports describe eight Mode 01 engine parameters read on the target car through Autel. This predates or lacks an exact app-build identifier and does not certify the current Portable executable; see `VEHICLE_VALIDATION.md`.
+- Prior GTS+ Health Check reports showed Engine `Com`, `DTC 0`; a later separate Engine request timed out. Archived GTSE Battery/Motor Generator data are historical records, not proof of current live ECU access.
 - A successful J2534 Probe confirms that the registered driver can be opened and queried for its version. It does not confirm vehicle communication or compatibility with every scanner.
 - Live requests must not be retried through a second adapter after an ambiguous timeout or disconnect.
 - ECU writing, Security Access, DTC clearing, Active Tests, programming, coding, and calibration changes are not available.

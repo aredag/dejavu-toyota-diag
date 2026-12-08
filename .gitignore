@@ -45,14 +45,20 @@
 /scripts/ui-copy*.json
 /src/inline.js
 
-# Local-only research notes copied from a working machine
+# Only reviewed, public project documentation is source-controlled. Keep machine-local notes excluded.
 /docs/*
-!/docs/LOCALIZATION.md
-!/docs/SAFETY.md
-!/docs/ARCHITECTURE.md
-!/docs/INTEGRATIONS.md
-!/docs/RESEARCH_SOURCES.md
 !/docs/APP_AUDIT.md
+!/docs/ARCHITECTURE.md
+!/docs/CURRENT_STATE.md
+!/docs/DPDU.md
+!/docs/INTEGRATIONS.md
+!/docs/LOCALIZATION.md
+!/docs/OBDII.md
+!/docs/RESEARCH_SOURCES.md
+!/docs/ROADMAP.md
+!/docs/SAFETY.md
+!/docs/TOYOTA_CATALOG.md
+!/docs/VEHICLE_VALIDATION.md
 /src/audit_capture_bytes.py
 /src/capture_connection.py
 /src/capture_engineering.py

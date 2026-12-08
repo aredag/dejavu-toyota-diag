@@ -2,6 +2,8 @@
 
 **Reviewed:** 2026-12-08 against the Go source, embedded UI, Portable package, current docs, and offline smoke fixtures. This is a code and fixture review; no physical vehicle, adapter DLL, GTS+ session, or proprietary factory archive was used.
 
+Historical on-car checks reported in prior chats are now recorded separately in `VEHICLE_VALIDATION.md`. They do not count as hardware validation of the current 0.17.2-dev1 build.
+
 ## Current shape
 
 The project is a single-user Windows Go application with a loopback HTTP API and embedded HTML/CSS/JS. J2534 calls run in separate x86/x64 workers. Offline imports, replay, ISO-TP parsing, OBDb signal candidate import, diagnostic exports, settings, and an integration registry are already represented in the app. Portable ships one executable; runtime records and private vehicle data are excluded from source control and its release manifest.

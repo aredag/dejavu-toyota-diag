@@ -1,5 +1,10 @@
 # Changelog
 
+## Documentation update — 2026-12-08
+
+- Record historical Autel Mode 01 and GTS+ / GTSE evidence separately from validation of the current executable.
+- Publish the current state, OBD-II coverage, Toyota catalog applicability, D-PDU status, and phased roadmap; source-control project documentation while keeping private logs and vehicle files excluded.
+
 ## 0.17.2-dev1
 
 - Scope Toyota-specific ECU route and engine reads to the exact manually selected FAW China Corolla Cross Hybrid 2026 / MXGH10L-BHXJBC / M20G-FXS profile.

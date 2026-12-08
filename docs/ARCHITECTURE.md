@@ -11,3 +11,5 @@ The interface has three main layers:
 Localization is an interface layer over rendered text and accessible labels. Locale files do not alter protocol state, request payloads, vehicle evidence, or adapter selection. `api/ui-layout` stores the chosen locale and sidebar layout in the user's data directory.
 
 The Portable release ships the application executable and empty data directories. Vehicle archives and driver DLLs are supplied or installed separately by the user.
+
+Live values, imported archives, route catalog entries, and simulation results must keep distinct evidence labels. Historical target-car checks are summarized in `VEHICLE_VALIDATION.md`; they must not silently become claims about a different application build or adapter.

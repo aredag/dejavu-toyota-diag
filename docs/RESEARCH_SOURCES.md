@@ -88,9 +88,11 @@
 
 ## Local research checkouts
 
-Public sources are kept under `D:\Soft\MyToyotaDiagnostics\Research\GitHub`, separately from the application. At this check, 15 external checkouts were present. The Toyota-Corolla-Cross checkout at `d10e9bc03d45` and toyota-diagnostics at `6df0e24d5e69` have pre-existing dirty worktrees; they were not reset, cleaned, or edited. The remaining listed checkouts were clean at the recorded commits. Repositories not cloned were reviewed through current GitHub metadata, README, license file lookups, and common root manifests; no claim is made that their full dependency trees or every source file were audited.
+Public research checkouts are kept separately from application source. At this check, 15 external checkouts were present. The Toyota-Corolla-Cross checkout at `d10e9bc03d45` and toyota-diagnostics at `6df0e24d5e69` had pre-existing dirty worktrees; they were not reset, cleaned, or edited. The remaining listed checkouts were clean at the recorded commits. Repositories not cloned were reviewed through current GitHub metadata, README, license file lookups, and common root manifests; no claim is made that their full dependency trees or every source file were audited.
 
 ## Adopted vs deferred
+
+Historical vehicle validation context is maintained separately in `VEHICLE_VALIDATION.md`. The OBD-II Mode 01 test on the target car was user-reported from an earlier session; it does not make external catalog records verified for this vehicle.
 
 - Already integrated in the application: candidate-only OBDb-compatible JSON import; offline UDS/ISO-TP trace inspection; standard OBD-II Mode 01 through the existing J2534 worker; evidence-labelled ECU cards; synthetic/local replay tools. These are native app code and do not vendor the listed GPL/AGPL/Python/C# tools.
 - Not bundled from research sources: no external executable, vendor DLL, Python environment, ODX/DBC parser, D-PDU provider, ELM327 transport, or CAN capture library was added in this stage.

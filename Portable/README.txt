@@ -8,6 +8,8 @@ The app keeps settings and any recordings in this folder. Do not share logs or r
 
 For live standard OBD-II Mode 01, install a supported J2534 driver's official vendor package and make sure it registers with Windows. The app includes x86/x64 worker processes, not vendor DLLs. A successful Probe checks only the driver's availability, not vehicle compatibility.
 
+Historical checks reported for the target vehicle include eight engine parameters read through Autel using standard OBD-II Mode 01, plus GTS+ Health Check showing Engine `Com`, `DTC 0`. A later separate Engine menu request timed out. These reports do not certify the current 0.17.2-dev1 executable or every ECU; see `docs/VEHICLE_VALIDATION.md` in the source repository.
+
 English is the default. Open **Settings → Interface language** to switch to Russian. The **Integrations** screen lists bundled features and research candidates with their sources and limits.
 
 See the repository README and `docs/INTEGRATIONS.md` for adapter requirements, safety limits, and catalog licensing details.

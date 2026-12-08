@@ -26,6 +26,8 @@ The application implements standard OBD-II Mode 01: it checks the supported-PID 
 
 Automatic driver selection and sequential fallback are limited to opening a registered J2534 VCI and reading its version. The app does not blindly resend an ECU request through another driver. A successful Probe does not prove that a vehicle protocol works.
 
+Historical checks on the target vehicle are documented separately: eight standard Mode 01 engine parameters were reported read through Autel, and GTS+ Health Check reports showed Engine communication with `DTC 0`. A later separate Engine request timed out. These earlier checks do not certify the current executable or every ECU; see [vehicle validation](docs/VEHICLE_VALIDATION.md).
+
 ## Included tools
 
 - Standard OBD-II Mode 01 reading through the J2534 worker.
