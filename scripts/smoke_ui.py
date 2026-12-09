@@ -147,6 +147,18 @@ def run(exe: Path, edge: Path) -> None:
                 wait("Boolean(document.querySelector('#cmIdentify'))")
                 wait("document.querySelector('#content')?.textContent.includes('candidate only')")
                 wait("document.querySelector('#content')?.textContent.includes('VIN')")
+                evaluate("switchTab('Toyota Live')")
+                wait("document.querySelector('#toyotaScan')?.textContent === 'Scan catalog ECUs'")
+                evaluate("document.querySelector('#toyotaScan').dispatchEvent(new PointerEvent('pointerover',{bubbles:true}))")
+                wait("document.querySelector('#controlHelp')?.textContent === 'Sequentially check 23 curated Toyota CAN routes using one read-only F181 identification request per route.'")
+                assert evaluate("!/[А-Яа-яЁё]/.test(document.querySelector('#controlHelp').textContent)") is True
+                evaluate("void appLocale.setLanguage('ru')")
+                wait("document.querySelector('#toyotaScan')?.textContent === 'Сканировать ECU каталога'")
+                evaluate("document.querySelector('#toyotaScan').dispatchEvent(new PointerEvent('pointerover',{bubbles:true}))")
+                wait("document.querySelector('#controlHelp')?.textContent === 'Последовательно проверяет 23 маршрута Toyota одним запросом F181 только для чтения на каждый маршрут.'")
+                evaluate("void appLocale.setLanguage('en')")
+                wait("document.querySelector('#toyotaScan')?.textContent === 'Scan catalog ECUs'")
+                evaluate("switchTab('Connection Manager')")
                 evaluate("(()=>{window.confirm=(message)=>{window.lastConfirm=message;return false};document.querySelector('#cmIdentify').click()})()")
                 wait("window.lastConfirm?.includes('Read OBD-II Mode 09') && !/[А-Яа-яЁё]/.test(window.lastConfirm)")
                 wait("document.querySelector('#cmIdentify').title.includes('Separately requests standard Mode 09')")
@@ -161,7 +173,7 @@ def run(exe: Path, edge: Path) -> None:
                 assert evaluate("/[А-Яа-яЁё]/.test(window.lastConfirm)") is True
                 evaluate("void appLocale.setLanguage('en')")
                 wait("document.querySelector('#cmIdentify').title.includes('Separately requests standard Mode 09')")
-                print("Edge smoke: Engine and ECU search hints in English/Russian, native confirmations, profile/route gate, ISO-TP, OBD-II and Mode 09 OK")
+                print("Edge smoke: Toyota Live scan button/help in English/Russian, Engine and ECU hints, native confirmations, profile/route gate, ISO-TP, OBD-II and Mode 09 OK")
         finally:
             if browser:
                 browser.terminate()

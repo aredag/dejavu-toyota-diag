@@ -9,6 +9,8 @@ import (
 	"syscall"
 	"time"
 	"unsafe"
+
+	"mytoyota/internal/ecumap"
 )
 
 const engineRequestID = 0x700
@@ -20,6 +22,74 @@ var engineReads = []struct {
 	bytes int
 }{
 	{0x0100, 32}, {0x0101, 32}, {0x0103, 4}, {0x1000, 32}, {0x1f00, 32},
+}
+
+// scanToyotaECUs checks each route in the curated local GTSR catalog with one
+// read-only ECU identification request (UDS ReadDataByIdentifier F181).
+// A catalog row is only a route candidate; a response is session evidence.
+func scanToyotaECUs(procs map[string]*syscall.Proc, dev uint32, stop *atomic.Bool) error {
+	routes := ecumap.Routes()
+	emit(M{"event": "toyota_scan_start", "routeCount": len(routes), "service": "22 F1 81", "source": ecumap.Source})
+	for index, route := range routes {
+		if stop.Load() {
+			emit(M{"event": "toyota_scan_cancelled", "checked": index, "routeCount": len(routes), "source": ecumap.Source})
+			return nil
+		}
+		result := M{"event": "toyota_frame", "ecu": route.Name, "ecuId": route.ID, "did": "F181", "requestCAN": "0x" + route.RequestCAN, "responseCAN": "0x" + route.ResponseCAN, "state": "timeout", "catalogSource": ecumap.Source, "scanIndex": index + 1, "scanTotal": len(routes)}
+		var ch uint32
+		code := call(procs["PassThruConnect"], uintptr(dev), 6, 0, 500000, ptr(unsafe.Pointer(&ch)))
+		if code != 0 {
+			result["state"], result["detail"] = "error", statusName(code)
+			emit(result)
+			return fmt.Errorf("Toyota ECU scan %s PassThruConnect: %s (%d)", route.Name, statusName(code), code)
+		}
+		mask, pattern, flow, frame := ecuIdentityMessages(route)
+		var filter uint32
+		code = call(procs["PassThruStartMsgFilter"], uintptr(ch), 3, ptr(unsafe.Pointer(&mask)), ptr(unsafe.Pointer(&pattern)), ptr(unsafe.Pointer(&flow)), ptr(unsafe.Pointer(&filter)))
+		if code != 0 {
+			call(procs["PassThruDisconnect"], uintptr(ch))
+			result["state"], result["detail"] = "filter_error", statusName(code)
+			emit(result)
+			if code == 1 || code == 23 {
+				time.Sleep(100 * time.Millisecond)
+				continue
+			}
+			return fmt.Errorf("Toyota ECU scan %s PassThruStartMsgFilter: %s (%d)", route.Name, statusName(code), code)
+		}
+		answer, err := queryECUFrame(procs, ch, stop, route, pattern, frame, []byte{0x22, 0xf1, 0x81}, []byte{0x62, 0xf1, 0x81}, "F181")
+		call(procs["PassThruDisconnect"], uintptr(ch))
+		if err != nil {
+			result["state"], result["detail"] = "error", err.Error()
+			emit(result)
+			return err
+		}
+		if answer == nil {
+			if stop.Load() {
+				emit(M{"event": "toyota_scan_cancelled", "checked": index, "routeCount": len(routes), "source": ecumap.Source})
+			}
+			return nil
+		}
+		for _, key := range []string{"state", "nrc", "hex", "bytes", "latencyMs", "matchedCalibrations"} {
+			if value, ok := answer[key]; ok {
+				result[key] = value
+			}
+		}
+		if answer["state"] == "reply" {
+			if matches, ok := answer["matchedCalibrations"].([]string); ok && len(matches) > 0 {
+				result["state"] = "confirmed"
+			} else {
+				result["state"] = "unidentified"
+			}
+		}
+		emit(result)
+		if stop.Load() {
+			emit(M{"event": "toyota_scan_cancelled", "checked": index + 1, "routeCount": len(routes), "source": ecumap.Source})
+			return nil
+		}
+		time.Sleep(100 * time.Millisecond)
+	}
+	emit(M{"event": "toyota_scan_complete", "routeCount": len(routes), "source": ecumap.Source})
+	return nil
 }
 
 func readToyotaEngine(procs map[string]*syscall.Proc, ch uint32, stop *atomic.Bool) error {

@@ -471,31 +471,36 @@ function renderFirstConnection(c){
  updateFirstConnection();
 }
 function toyotaFrameTable(rows){
- const states={reply:'Ответ',negative:'Отказ ECU',timeout:'Тайм-аут',unexpected_length:'Другая длина'};
- return table(['Время','ECU','DID','Статус','Байты','мс','HEX / NRC'],rows.map(r=>tr([
-  esc(r.time),esc(r.ecu),esc(r.did),esc(states[r.state]),esc(r.bytes),esc(r.latencyMs),
+ const states={reply:'Ответ',confirmed:'Ответ · калибровка совпала',negative:'Отказ ECU',timeout:'Тайм-аут',unexpected_length:'Другая длина',unidentified:'Ответ получен · калибровка не совпала',filter_error:'Фильтр не поддержан',error:'Ошибка'};
+ return table(['Время','ECU','CAN запрос → ответ','DID','Статус','Калибровка','Байты','мс','HEX / NRC'],rows.map(r=>tr([
+  esc(r.time),esc(r.ecu),esc(r.requestCAN+' → '+r.responseCAN),esc(r.did),esc(appLocale.t(states[r.state]||r.state)),esc((r.matchedCalibrations||[]).join(', ')||'—'),esc(r.bytes),esc(r.latencyMs),
   '<code style="overflow-wrap:anywhere">'+esc(r.hex?.match(/.{1,2}/g)?.join(' ')||r.nrc)+'</code>'
  ])));
 }
 function updateToyotaLive(){
  const c=$('toyotaConnection');if(!c)return;
  const active=['Connecting','Connected','Reconnecting','Probing','Disconnecting'].includes(link.state);
- $('toyotaStart').disabled=active;
- $('toyotaStop').disabled=!active||link.mode!=='toyota';
- const name=link.mode==='toyota'?String(link.recordName||'').split(/[\\/]/).at(-1):'';
+ $('toyotaStart').disabled=active;$('toyotaScan').disabled=active;
+ $('toyotaStop').disabled=!active||!['toyota','toyota-scan'].includes(link.mode);
+ const isToyota=['toyota','toyota-scan'].includes(link.mode);
+ const name=isToyota?String(link.recordName||'').split(/[\\/]/).at(-1):'';
  $('toyotaExport').disabled=!name||link.recording;
  $('toyotaStatus').textContent=[link.state,link.mode==='toyota'?link.last:null,name].filter(Boolean).join(' · ');
- const events=link.events||[],index=events.findLastIndex(e=>e.event==='connection'&&e.message==='Worker started'&&e.mode==='toyota');
+ const events=link.events||[],index=events.findLastIndex(e=>e.event==='connection'&&e.message==='Worker started'&&['toyota','toyota-scan'].includes(e.mode));
  const frames=index<0?[]:events.slice(index).filter(x=>x.event==='toyota_frame');
- const byDID=new Map(frames.map(x=>[x.did,x]));
- $('toyotaFrames').innerHTML=byDID.size?toyotaFrameTable([...byDID.values()]):'<p>Ответы появятся после запуска чтения.</p>';
+ const byRoute=new Map(frames.map(x=>[x.ecuId+'-'+x.did,x]));
+ const scanEvents=events.slice(index),progress=scanEvents.findLast(x=>x.event==='toyota_scan_start'),complete=scanEvents.some(x=>x.event==='toyota_scan_complete'),cancelled=scanEvents.findLast(x=>x.event==='toyota_scan_cancelled');
+ $('toyotaStatus').textContent=[complete?appLocale.t('Scan complete'):cancelled?appLocale.t('Scan stopped'):link.state,isToyota?link.last:null,progress?appLocale.t('Toyota catalog route scan')+': '+frames.length+'/'+progress.routeCount:null,cancelled?appLocale.t('Routes checked')+': '+cancelled.checked:null,name].filter(Boolean).join(' · ');
+ $('toyotaFrames').innerHTML=byRoute.size?toyotaFrameTable([...byRoute.values()]):'<p>Ответы появятся после запуска чтения.</p>';
 }
 function renderToyotaLive(c){
  c.innerHTML='<div class="card" id="toyotaConnection"><h2>Engine · Toyota DID</h2><p>Экспериментальная проверка. На стоянке закройте GTS+ и завершите другой сеанс J2534. Чтение запускается с записью, без авто-реконнекта.</p>'+
   '<p>'+appLocale.t('Toyota Engine live reading is experimental and shows raw responses to five archive-observed requests; it does not scan every ECU or decode parameters.')+' Requests: 0100, 0101, 0103, 1000, 1F00.</p>'+
-  '<div class="row"><button id="toyotaStart" class="primary">Читать Engine DID</button><button id="toyotaStop">Disconnect</button><button id="toyotaExport">Скачать ZIP</button></div><p id="toyotaStatus" aria-live="polite"></p><div id="toyotaFrames"></div></div>';
- const action=async name=>{try{notice();await post('action',{action:name,auto:false,recordOnConnect:name==='toyota'})}catch(e){err(e)}finally{await poll()}};
+  '<p>'+appLocale.t('Scan the 23 catalog routes one by one using read-only F181 identification. This checks catalog candidates, not every possible ECU address. HV Battery and Motor Generator will appear as detected only if they answer; measurement DIDs are not polled yet.')+'</p>'+
+  '<div class="row"><button id="toyotaStart" class="primary">Читать Engine DID</button><button id="toyotaScan">'+appLocale.t('Scan catalog ECUs')+'</button><button id="toyotaStop">Disconnect</button><button id="toyotaExport">Скачать ZIP</button></div><p id="toyotaStatus" aria-live="polite"></p><div id="toyotaFrames"></div></div>';
+ const action=async name=>{try{notice();await post('action',{action:name,auto:false,recordOnConnect:name==='toyota'||name==='toyota_scan'})}catch(e){err(e)}finally{await poll()}};
  $('toyotaStart').onclick=()=>action('toyota');
+ $('toyotaScan').onclick=()=>action('toyota_scan');
  $('toyotaStop').onclick=()=>action('stop');
  $('toyotaExport').onclick=async()=>{try{await saveAttemptBundle(String(link.recordName||'').split(/[\\/]/).at(-1))}catch(e){err(e)}};
  updateToyotaLive();
@@ -716,6 +721,7 @@ const controlHelpById={
  firstReport:'Открывает сводку последней записи первой попытки.',
  firstZip:'Скачивает запись и отчёт первой попытки в ZIP.',
  toyotaStart:'Читает разрешённые Toyota DID двигателя и сохраняет ответы в HEX.',
+ toyotaScan:'Последовательно проверяет 23 маршрута каталога одним запросом идентификации F181 только для чтения. Это не сканирование произвольных CAN адресов.',
  toyotaStop:'Завершает экспериментальное чтение двигателя и запись.',
  toyotaExport:'Скачивает запись чтения Toyota DID и её сводку в ZIP.',
  replayFile:'Выберите файл ранее записанного подключения. Программа откроет сохранённые значения, даже если соединение тогда оборвалось; нового подключения не будет.',

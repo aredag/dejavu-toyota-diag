@@ -1,12 +1,11 @@
 # Changelog
 
-## 0.18.0-dev1
+## 0.19.0-dev1
 
-- Expand live standard OBD-II Mode 01 polling to the advertised, explicitly decoded PID set 01–11, 0C–11, and 1F, including fuel status, trims, pressure, timing, and monitor/freeze-frame metadata.
-- Keep source and timestamp with live values; display ECU 0x7E8 origin and report advertised, received, unsupported, and not-polled states distinctly.
-- Avoid representing raw status-only responses as numeric zero; count valid raw responses in PID coverage.
-- Clarify that experimental Toyota Engine reads show raw responses to five archive-observed requests and do not provide all-ECU live diagnostics.
-- Keep manufacturer-specific hybrid DIDs outside automatic polling pending exact-vehicle response evidence.
+- Add Toyota Live inventory scan for all 23 locally catalogued CAN routes, issuing one read-only UDS F181 identification request per route, sequentially with a 1.5-second response window and 100 ms pause.
+- Record responding, unidentified, negative-response, and timeout outcomes with ECU name, CAN route, latency, and calibration match in a local session file; allow Stop to cancel the pass and export its report.
+- Include HV Battery and Motor Generator as catalog candidates in the scan. Their archive-observed routes do not prove fitment or live response, and measurement DIDs remain unpolled pending exact-vehicle evidence.
+- Keep the scan behind the exact manually selected FAW China Corolla Cross Hybrid 2026 / MXGH10L-BHXJBC / M20G-FXS profile gate; no arbitrary CAN-address discovery is performed.
 
 ## 0.18.0-dev1
 
@@ -92,3 +91,4 @@
 ## 0.15.0-dev1
 
 - Added the offline Toyota catalog UI and API in the local build. The upstream revision reviewed for that build did not include a license file, so the helper and database are not included in the public Portable package.
+\n

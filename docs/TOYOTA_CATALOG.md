@@ -25,3 +25,7 @@ Earlier vehicle testing reportedly read eight engine parameters through Autel us
 OBDb Corolla Cross and general Toyota catalogs may be imported as candidate data with original URL, revision, license, and scope. They do not establish FAW China or M20G-FXS applicability and do not change the live allowlist. Toyota CLI upstream data covers other stated regions and has unresolved redistribution licensing in the reviewed revision; it is not included in this public source line.
 
 Engine DID `0x1BDD` remains excluded from automatic polling.
+
+## Toyota Live catalog scan
+
+Toyota Live can sequentially try one read-only UDS F181 identification request on each of the 23 curated routes above. Each attempt is recorded with route, response/negative response/timeout, latency, and any matching calibration marker. A responding route is live-session evidence; a nonmatching calibration is only an unidentified response. Nonresponses do not prove a module is absent. This does not sweep arbitrary CAN addresses. HV Battery and Motor Generator are included as route candidates, but their measurement DIDs are not yet polled: archived signals alone are insufficient to authorize live requests for this exact vehicle.\n
