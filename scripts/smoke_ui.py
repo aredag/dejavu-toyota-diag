@@ -131,7 +131,21 @@ def run(exe: Path, edge: Path) -> None:
                 wait("Boolean(document.querySelector('#cmIdentify'))")
                 wait("document.querySelector('#content')?.textContent.includes('candidate only')")
                 wait("document.querySelector('#content')?.textContent.includes('VIN')")
-                print("Edge smoke: English default, profile editor/route gate, RU/EN switching, ISO-TP, OBD-II and Mode 09 privacy UX OK")
+                evaluate("(()=>{window.confirm=(message)=>{window.lastConfirm=message;return false};document.querySelector('#cmIdentify').click()})()")
+                wait("window.lastConfirm?.includes('Read OBD-II Mode 09') && !/[А-Яа-яЁё]/.test(window.lastConfirm)")
+                wait("document.querySelector('#cmIdentify').title.includes('Separately requests standard Mode 09')")
+                assert evaluate("!/[А-Яа-яЁё]/.test(document.querySelector('#cmIdentify').title)") is True
+                evaluate("document.querySelector('#exit').click()")
+                wait("window.lastConfirm?.includes('Exit the application') && !/[А-Яа-яЁё]/.test(window.lastConfirm)")
+                evaluate("void appLocale.setLanguage('ru')")
+                wait("document.documentElement.lang === 'ru'")
+                wait("document.querySelector('#cmIdentify').title.includes('Отдельно запрашивает стандартные Mode 09')")
+                evaluate("document.querySelector('#cmIdentify').click()")
+                wait("window.lastConfirm?.includes('Запросить OBD-II Mode 09')")
+                assert evaluate("/[А-Яа-яЁё]/.test(window.lastConfirm)") is True
+                evaluate("void appLocale.setLanguage('en')")
+                wait("document.querySelector('#cmIdentify').title.includes('Separately requests standard Mode 09')")
+                print("Edge smoke: English/Russian tooltips and native confirmations, profile/route gate, ISO-TP, OBD-II and Mode 09 OK")
         finally:
             if browser:
                 browser.terminate()

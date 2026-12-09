@@ -38,6 +38,7 @@
 
 # Local builds, caches, and temporary UI captures
 *.exe
+*.exe~
 !/Portable/MyToyotaDiagnostics.exe
 /src/MyToyotaDiagnostics-v*-candidate.exe
 **/__pycache__/

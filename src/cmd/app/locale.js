@@ -87,5 +87,6 @@
   });
 
   window.appLocale = { setLanguage, loadLanguages, getLanguage: () => language,
+                       t: key => translated(String(key).trim()),
                        getLanguages: () => ({ ...languages }), apply };
 })();

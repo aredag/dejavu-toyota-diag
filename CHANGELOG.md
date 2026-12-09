@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.17.6-dev1
+
+- Route browser confirmation dialogs through the active locale dictionary so Mode 09 consent and app exit confirmations follow English/Russian Settings.
+- Expand Edge smoke coverage for localized native dialogs and Mode 09 tooltips; audit all rendered screens in both languages and fail when Russian remains in English UI.
+- Document `appLocale.t()` as the required path for browser-native prompt strings.
+
 ## 0.17.5-dev1
 
 - Add a separate opt-in OBD-II Mode 09 candidate identification action for supported VIN, CALID, and CVN PIDs.

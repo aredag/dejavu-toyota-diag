@@ -1,8 +1,8 @@
 # Current application state
 
-**Source repository:** `main`, release documentation for 0.17.5-dev1. **Checked:** 2026-12-09. A separate local Portable folder is documented as v0.16.0-dev1 and contains additional local-only research artifacts; do not treat it as byte-identical to the public Git Portable release.
+**Source repository:** `main`, release documentation for 0.17.6-dev1. **Checked:** 2026-12-09. The public Git Portable folder is the sole active build location; the retired standalone v0.9 Portable tree has been removed.
 
-## Implemented in public source / 0.17.5-dev1
+## Implemented in public source / 0.17.6-dev1
 
 - Go desktop app with embedded HTML/CSS/JS, local loopback JSON API, and separate J2534 x86/x64 workers.
 - Standard OBD-II Mode 01 through registered J2534 drivers, subject to supported PID bitmap and adapter/vehicle communication.
@@ -17,10 +17,10 @@
 
 ## Machine evidence, kept separate from current-build validation
 
-Historical user reports state that eight engine parameters were read via Autel using standard OBD-II Mode 01. Prior GTS+ Health Check reports showed Engine `Com`, `DTC 0`; a later separate Engine menu attempt timed out. Saved GTSE records include HV Battery data and a short Motor Generator record. The exact EXE version for the eight-parameter check was not identified, so these results do not certify the current public 0.17.5-dev1 EXE. See [VEHICLE_VALIDATION.md](VEHICLE_VALIDATION.md).
+Historical user reports state that eight engine parameters were read via Autel using standard OBD-II Mode 01. Prior GTS+ Health Check reports showed Engine `Com`, `DTC 0`; a later separate Engine menu attempt timed out. Saved GTSE records include HV Battery data and a short Motor Generator record. The exact EXE version for the eight-parameter check was not identified, so these results do not certify the current public 0.17.6-dev1 EXE. See [VEHICLE_VALIDATION.md](VEHICLE_VALIDATION.md).
 
 ## Research status and next work
 
-The 57-source audit is in [RESEARCH_SOURCES.md](RESEARCH_SOURCES.md). Third-party Toyota signal data remains candidate-only unless exact market/model applicability is demonstrated. Toyota CLI is not bundled in this public source line because redistribution permission was not verified. No live vehicle or physical adapter test was performed for 0.17.5-dev1. See [AUTO_DISCOVERY.md](AUTO_DISCOVERY.md) for existing discovery boundaries and safe automation stages.
+The 57-source audit is in [RESEARCH_SOURCES.md](RESEARCH_SOURCES.md). Third-party Toyota signal data remains candidate-only unless exact market/model applicability is demonstrated. Toyota CLI is not bundled in this public source line because redistribution permission was not verified. No live vehicle or physical adapter test was performed for 0.17.6-dev1. See [AUTO_DISCOVERY.md](AUTO_DISCOVERY.md) for existing discovery boundaries and safe automation stages.
 
 The profile editor is the first profile-management increment, not a multi-profile/evidence ledger. Next priorities: explicit multi-profile/evidence management; privacy-safe report bundle with VIN redaction; robust live OBD-II session UX and logging; isolated ELM simulator then separately validated transport; import-only DTC and DBC/ARXML catalogs with per-record provenance; stable localization IDs and incremental UI/API modularization. See [ROADMAP.md](ROADMAP.md).

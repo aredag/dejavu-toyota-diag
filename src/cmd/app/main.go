@@ -33,7 +33,7 @@ import (
 //go:embed index.html field_tools.js dashboards.js engineering.js connection.js locale.js locales/*.json integrations.json j2534_worker_x86.bin j2534_worker_x64.bin
 var assets embed.FS
 
-const appVersion = "0.17.5-dev1"
+const appVersion = "0.17.6-dev1"
 
 type M = map[string]any
 type Record struct {

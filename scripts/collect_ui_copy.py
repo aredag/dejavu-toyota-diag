@@ -51,19 +51,21 @@ def collect(exe: Path, edge: Path) -> dict[str, list[str]]:
                     time.sleep(.1)
                 tabs = evaluate("Array.from(document.querySelectorAll('#nav button')).map(b=>({name:b.querySelector('.nav-label')?.textContent||b.title}))") or []
                 result = {}
-                for index, tab in enumerate(tabs):
-                    evaluate(f"document.querySelectorAll('#nav button')[{index}].click()")
-                    time.sleep(.05)
-                    result[tab["name"]] = evaluate("""(() => {
-                      const values = new Set();
-                      const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
-                      while (walker.nextNode()) { if(walker.currentNode.parentElement?.closest('script,style')) continue; const value = walker.currentNode.nodeValue.trim(); if (value) values.add(value); }
-                      document.querySelectorAll('body [placeholder],body [title],body [aria-label],body button,body option,label,summary').forEach(el=>{
-                        for (const key of ['placeholder','title','aria-label']) if(el.getAttribute(key)) values.add(el.getAttribute(key).trim());
-                        if(['BUTTON','OPTION'].includes(el.tagName) && el.textContent.trim()) values.add(el.textContent.trim());
-                      });
-                      return [...values];
-                    })()""") or []
+                for locale in ("en", "ru"):
+                    evaluate(f"appLocale.setLanguage({json.dumps(locale)})")
+                    for index, tab in enumerate(tabs):
+                        evaluate(f"document.querySelectorAll('#nav button')[{index}].click()")
+                        time.sleep(.05)
+                        result[f"{locale}:{tab['name']}"] = evaluate("""(() => {
+                          const values = new Set();
+                          const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+                          while (walker.nextNode()) { if(walker.currentNode.parentElement?.closest('script,style')) continue; const value = walker.currentNode.nodeValue.trim(); if (value) values.add(value); }
+                          document.querySelectorAll('body [placeholder],body [title],body [aria-label],body button,body option,label,summary').forEach(el=>{
+                            for (const key of ['placeholder','title','aria-label']) if(el.getAttribute(key)) values.add(el.getAttribute(key).trim());
+                            if(['BUTTON','OPTION'].includes(el.tagName) && el.textContent.trim()) values.add(el.textContent.trim());
+                          });
+                          return [...values];
+                        })()""") or []
                 return result
         finally:
             if browser:

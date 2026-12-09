@@ -697,6 +697,9 @@
   "OBD-II Mode 09 · Candidate identity": "OBD-II Mode 09 · Candidate identity",
   "Mode 09 identity · local": "Mode 09 identity · local",
   "Identity not requested. This is a candidate only and never changes the active vehicle profile automatically.": "Identity not requested. This is a candidate only and never changes the active vehicle profile automatically.",
-  "PORTABLE • v0.17.5-dev1": "PORTABLE • v0.17.5-dev1",
-  "Отдельно запрашивает стандартные Mode 09 PID 00, 02, 04 и 06 только после явного подтверждения. VIN сохраняется локально, в интерфейсе показывается маска.": "Separately requests standard Mode 09 PIDs 00, 02, 04, and 06 only after explicit confirmation. VIN is stored locally and shown masked in the interface."
+  "Отдельно запрашивает стандартные Mode 09 PID 00, 02, 04 и 06 только после явного подтверждения. VIN сохраняется локально, в интерфейсе показывается маска.": "Separately requests standard Mode 09 PIDs 00, 02, 04, and 06 only after explicit confirmation. VIN is stored locally and shown masked in the interface.",
+  "Запросить OBD-II Mode 09 идентификаторы у подключённого автомобиля? VIN и CALID/CVN могут быть чувствительными. Полный VIN сохранится только локально, интерфейс покажет маску. Профиль автомобиля не изменится.": "Read OBD-II Mode 09 identification from the connected vehicle? VIN and CALID/CVN may be sensitive. The full VIN will be stored locally, and the interface will show a mask. The vehicle profile will not change.",
+  "Завершить приложение и отключить VCI?": "Exit the application and disconnect the VCI?",
+  "Отдельный запрос Mode 09 VIN/CALID/CVN после подтверждения. VIN сохраняется локально, интерфейс показывает маску.": "Separate Mode 09 VIN/CALID/CVN request after confirmation. VIN is stored locally and shown masked in the interface.",
+  "PORTABLE • v0.17.6-dev1": "PORTABLE • v0.17.6-dev1"
 }

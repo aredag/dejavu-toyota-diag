@@ -1,6 +1,6 @@
 # MyToyotaDiagnostics Portable
 
-Windows x64 Portable package, version 0.17.5-dev1. Run `MyToyotaDiagnostics.exe`.
+Windows x64 Portable package, version 0.17.6-dev1. Run `MyToyotaDiagnostics.exe`.
 
 The clean profile is set to FAW Toyota Corolla Cross Hybrid, China, 2026, MXGH10L-BHXJBC / M20G-FXS. This is a manually selected reference profile; the VIN is blank and no personal Health Check or recordings are included. The ECU board shows 23 offline route-reference cards. These cards do not mean the vehicle responded; import a saved Health Check to see observed results.
 
@@ -8,7 +8,7 @@ The app keeps settings, any recordings, and optional OBD Mode 09 identity data i
 
 For live standard OBD-II Mode 01, install a supported J2534 driver's official vendor package and make sure it registers with Windows. The app includes x86/x64 worker processes, not vendor DLLs. A successful Probe checks only the driver's availability, not vehicle compatibility.
 
-Historical checks reported for the target vehicle include eight engine parameters read through Autel using standard OBD-II Mode 01, plus GTS+ Health Check showing Engine `Com`, `DTC 0`. A later separate Engine menu request timed out. These reports do not certify the current 0.17.5-dev1 executable or every ECU; see `docs/VEHICLE_VALIDATION.md` in the source repository.
+Historical checks reported for the target vehicle include eight engine parameters read through Autel using standard OBD-II Mode 01, plus GTS+ Health Check showing Engine `Com`, `DTC 0`. A later separate Engine menu request timed out. These reports do not certify the current 0.17.6-dev1 executable or every ECU; see `docs/VEHICLE_VALIDATION.md` in the source repository.
 
 English is the default. Open **Settings → Interface language** to switch to Russian. The **Integrations** screen lists bundled features and research candidates with their sources and limits. Use **Settings → Vehicle profile** to edit the active vehicle identity manually; it does not decode VIN or change adapter settings. Toyota-specific routes remain restricted to the exact FAW profile.
 
