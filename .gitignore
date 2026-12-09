@@ -47,6 +47,8 @@
 
 # Only reviewed, public project documentation is source-controlled. Keep machine-local notes excluded.
 /docs/*
+!/docs/screenshots/
+!/docs/screenshots/*.png
 !/docs/APP_AUDIT.md
 !/docs/ARCHITECTURE.md
 !/docs/CURRENT_STATE.md
@@ -80,3 +82,7 @@
 /src/smoke_gtsr.py
 /src/smoke_ui.py
 /src/research_*.py
+
+/Portable/logs/**
+!/Portable/logs/.gitkeep
+/Portable/data/ui-layout.json

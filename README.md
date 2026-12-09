@@ -12,6 +12,18 @@ On GitHub, choose **Code → Download ZIP**, extract the folder, and run `Portab
 
 The application is local-first. It starts a loopback-only web interface and stores recordings and settings beside the executable. Keep the Portable folder writable and back up recordings before moving or replacing it.
 
+## Screenshots
+
+The screenshots below were captured from the current Portable executable with a clean temporary profile and no VIN or personal recordings. The ECU cards are explicitly shown as an offline catalog; they are not live ECU responses.
+
+**Overview**
+
+![MyToyotaDiagnostics overview screen](docs/screenshots/overview.png)
+
+**ECU catalog and evidence panel**
+
+![ECU cards marked as offline catalog entries](docs/screenshots/ecu-catalog.png)
+
 ## OBD-II and adapter support
 
 The application implements standard OBD-II Mode 01: it checks the supported-PID bitmap and reads the supported engine parameters through a registered J2534 interface. The app includes its own x86 and x64 J2534 worker processes; the matching vehicle-interface driver still has to be installed and registered in Windows.
@@ -37,6 +49,7 @@ Historical checks on the target vehicle are documented separately: eight standar
 - Replay, history, report export, synthetic scenarios, and adapter capability information.
 - An offline ECU board seeded from the included route evidence catalog; a clean Portable install shows 23 reference cards with unknown Health Check status until a report is imported. Toyota-specific route reads are gated to the exact manually selected FAW China 2026 profile.
 - An **Integrations** screen that records each tool's source, revision, license, operating mode, diagnostic value, and limits. Toyota CLI is listed as research only until redistribution terms are verifiable.
+- A manual vehicle profile editor in Settings for different makes, models, years, engine codes, and markets. It does not infer a vehicle from VIN or edit local VIN/adapter fields. Toyota-specific routes remain gated to the exact target profile.
 - English and Russian interface packs, stored separately from application logic.
 
 See [docs/INTEGRATIONS.md](docs/INTEGRATIONS.md) for the integration lifecycle and safety contract.

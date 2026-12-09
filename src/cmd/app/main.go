@@ -33,7 +33,7 @@ import (
 //go:embed index.html field_tools.js dashboards.js engineering.js connection.js locale.js locales/*.json integrations.json j2534_worker_x86.bin j2534_worker_x64.bin
 var assets embed.FS
 
-const appVersion = "0.17.2-dev1"
+const appVersion = "0.17.3-dev1"
 
 type M = map[string]any
 type Record struct {
@@ -894,6 +894,42 @@ func main() {
 			w.Write(data)
 		case "api/overview":
 			write(w, s.snapshot())
+		case "api/vehicle-profile":
+			profilePath := filepath.Join(root, "data", "catalog", "vehicle-profile.json")
+			if r.Method == "GET" {
+				write(w, M{"profile": loadJSON(profilePath), "routeProfileMatches": routeProfileMatches(root)})
+				return
+			}
+			if r.Method != "POST" {
+				http.Error(w, "method", 405)
+				return
+			}
+			r.Body = http.MaxBytesReader(w, r.Body, vehicleProfileLimit)
+			decoder := json.NewDecoder(r.Body)
+			decoder.DisallowUnknownFields()
+			var request vehicleProfileInput
+			if err := decoder.Decode(&request); err != nil {
+				http.Error(w, "Invalid vehicle profile", 400)
+				return
+			}
+			if err := validateVehicleProfileRequest(request); err != nil {
+				http.Error(w, err.Error(), 400)
+				return
+			}
+			var trailing any
+			if err := decoder.Decode(&trailing); err != io.EOF {
+				http.Error(w, "Invalid vehicle profile", 400)
+				return
+			}
+			profile, err := saveVehicleProfile(root, request)
+			if err != nil {
+				http.Error(w, err.Error(), 500)
+				return
+			}
+			s.mu.Lock()
+			s.catalog["vehicle-profile"] = profile
+			s.mu.Unlock()
+			write(w, M{"profile": profile, "routeProfileMatches": routeProfileMatches(root)})
 		case "api/record":
 			r0, ok := s.record(r.URL.Query().Get("id"))
 			if !ok {

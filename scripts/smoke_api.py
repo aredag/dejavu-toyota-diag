@@ -60,6 +60,24 @@ def run(exe: Path) -> None:
                        for item in coverage["ecus"])
             assert coverage["vehicleProfile"]["modelFamily"] == "MXGH10L-BHXJBC"
             assert coverage["routeProfileMatches"] is True
+            assert api("vehicle-profile")["routeProfileMatches"] is True
+            other_profile = {"manufacturer": "Toyota", "model": "RAV4 Hybrid",
+                             "modelYear": 2023, "modelFamily": "XA50",
+                             "engine": "A25A-FXS", "market": "North America"}
+            saved_profile = api("vehicle-profile", other_profile)
+            assert saved_profile["routeProfileMatches"] is False
+            stored_profile = json.loads(profile.read_text(encoding="utf-8"))
+            assert stored_profile["model"] == "RAV4 Hybrid" and stored_profile["vin"] == ""
+            try:
+                api("vehicle-profile", {**other_profile, "vin": "SHOULD-NOT-BE-ACCEPTED"})
+            except HTTPError as error:
+                assert error.code == 400
+            else:
+                raise AssertionError("vehicle-profile API accepted protected VIN input")
+            target_profile = {"manufacturer": "FAW Toyota", "model": "Corolla Cross Hybrid",
+                              "modelYear": 2026, "modelFamily": "MXGH10L-BHXJBC",
+                              "engine": "M20G-FXS", "market": "China"}
+            assert api("vehicle-profile", target_profile)["routeProfileMatches"] is True
             integrations = api("integrations")["integrations"]
             cli = next(item for item in integrations if item["id"] == "toyota-cli")
             assert cli["status"].startswith("Not bundled")
@@ -76,7 +94,7 @@ def run(exe: Path) -> None:
                 raise AssertionError("a FAW route request was allowed for a different model profile")
             catalog = api("toyo-catalog")
             assert catalog["available"] is False
-            print("API smoke: locale persistence, ISO-TP, 23 cards, profile-scoped route guard and integrations OK")
+            print("API smoke: locale persistence, ISO-TP, profile editor, route guard, 23 cards and integrations OK")
         finally:
             app.terminate()
             app.wait(timeout=5)

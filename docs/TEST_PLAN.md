@@ -15,6 +15,6 @@ These fixtures prove behavior against synthetic inputs only. They do not prove s
 
 For a later explicitly authorized session, record exact app version/hash, adapter and driver versions, selected profile, vehicle state, and each requested service/PID. Begin with supported read-only Mode 01, save a local trace, then perform a separate GTS+ Health Check after disconnecting. Do not automatically scan unknown Toyota DIDs or use write/service functions. See [session checklist](FIRST_VEHICLE_SESSION.md) and [historical evidence](VEHICLE_VALIDATION.md).
 
-## Current 0.17.2-dev1 evidence
+## Current 0.17.3-dev1 evidence
 
-The recorded current-build checks are Go tests/vet, API smoke, Edge smoke, locale rendered-copy audit, and synthetic worker fixtures. No physical vehicle, live VCI, or GTS+ session was used during that release validation.
+Go tests/vet, API smoke, Edge smoke, and the rendered English/Russian copy audit pass for 0.17.3-dev1. The suite also exercised ISO-TP, replay, DDB parsing, route scope, and embedded worker architecture checks. GTSE membership was skipped because no local archive is present. x86/x64 J2534 DLL fixture tests were skipped because the repository does not contain the referenced `smoke_worker.ps1` fixture builder. No physical vehicle, live VCI, GTS+ session, or proprietary factory archive was used.

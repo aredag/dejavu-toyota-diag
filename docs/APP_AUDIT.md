@@ -1,8 +1,10 @@
 # Application audit and improvement plan
 
-**Reviewed:** 2026-12-08 against the Go source, embedded UI, Portable package, current docs, and offline smoke fixtures. This is a code and fixture review; no physical vehicle, adapter DLL, GTS+ session, or proprietary factory archive was used.
+**Reviewed:** 2026-12-09 against the Go source, embedded UI, Portable package, current docs, and offline smoke fixtures. This is a code and fixture review; no physical vehicle, adapter DLL, GTS+ session, or proprietary factory archive was used.
 
-Historical on-car checks reported in prior chats are now recorded separately in `VEHICLE_VALIDATION.md`. They do not count as hardware validation of the current 0.17.2-dev1 build.
+The 0.17.3-dev1 follow-up adds a manual active-profile editor with a route-scope warning and offline API/Edge fixtures. It does not add profile history, VIN decoding, or new live route permissions. Go tests/vet, API and Edge smoke, and rendered locale coverage passed. Local GTSE membership and x86/x64 native fixture runs were unavailable because the archive and fixture builder are absent; see `TEST_PLAN.md`.
+
+Historical on-car checks reported in prior chats are now recorded separately in `VEHICLE_VALIDATION.md`. They do not count as hardware validation of the current 0.17.3-dev1 build.
 
 ## Current shape
 
@@ -13,7 +15,7 @@ The project is a single-user Windows Go application with a loopback HTTP API and
 | Priority | Finding | Evidence / impact | Decision |
 |---|---|---|---|
 | P0 closed in 0.17.2 | Static FAW ECU routes could be exposed to a manually selected different profile. | Exact target profile match now gates Toyota and ECU direct reads; mismatched profiles retain generic OBD-II and show reference-only routes. API, UI, and worker fixtures exercise the boundary. | Keep the gate centralized and add profile scope metadata to future routes. Never infer applicability from model name alone. |
-| P1 | Vehicle identity is a single manually maintained profile. | No VIN decode or evidence-backed automatic model recognition exists. A profile can be stale or wrong. | Add explicit profile management and evidence capture (archive/import/confirmed-on-vehicle/simulation/hypothesis); present inferred data as candidates and require user selection. |
+| P1 | Vehicle identity is a single manually maintained profile. | No VIN decode or evidence-backed automatic model recognition exists. A profile can be stale or wrong. A single active profile can now be edited manually in Settings, but there is still no profile history or evidence ledger. | Expand the new single-profile editor into explicit multi-profile management and evidence capture (archive/import/confirmed-on-vehicle/simulation/hypothesis); present inferred data as candidates and require user selection. |
 | P1 | Localization keys are derived from Russian source strings and DOM text observation. | This makes source wording the translation identifier and can cause fragile updates or timing-sensitive coverage. Current visible English audit passes, but architecture makes broad translation harder. | Move gradually to stable message IDs in screen modules; retain locale JSON and add a rendered-string audit as a release gate. |
 | P1 | UI and API orchestration are concentrated in large source files. | `index.html` and `main.go` host many screens/routes and share implicit conventions. This increases regression risk and makes ownership boundaries unclear. | Extract screen modules and API route groups incrementally behind existing interfaces. Do not rewrite the working UI or server wholesale. |
 | P1 | Generic ELM327 transport coverage is weaker than protocol breadth. | Generic OBD-II is available through existing adapter workers, but a dedicated ELM serial/Bluetooth/Wi-Fi path is not proven by current fixtures. | Add an explicit transport interface and an offline ELM protocol simulator first; later validate actual adapters separately. Do not advertise universal scanner support without device evidence. |

@@ -8,6 +8,7 @@ Roadmap for broad, evidence-based OBD-II and Toyota diagnostics. The target prio
 - Keep Toyota routes scoped to exact manually selected profile; never expand the direct-read allowlist from a third-party database.
 - Maintain the `0x1BDD` Engine auto-poll exclusion.
 - Keep old GTSE/GTSR, partial logs, duplicate archive membership, and replay behavior working.
+- Keep the manually editable active profile distinct from a future multi-profile/evidence manager; only the exact FAW profile can satisfy the existing Toyota route gate.
 
 ## P1 — make live OBD-II usable and transparent
 

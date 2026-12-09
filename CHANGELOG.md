@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.17.3-dev1
+
+- Add a Settings editor for the active vehicle's make, model, year, family, engine, and market; preserve local VIN and adapter configuration and keep the Toyota route gate exact-profile-only.
+- Add API validation and offline Edge coverage for switching between the FAW target and another vehicle profile.
+- Add sanitized screenshots of the Overview and offline ECU catalog to the README.
+- Refresh the Portable executable, version notes, and checksum manifest together.
+
 ## Documentation update — 2026-12-08
 
 - Record historical Autel Mode 01 and GTS+ / GTSE evidence separately from validation of the current executable.

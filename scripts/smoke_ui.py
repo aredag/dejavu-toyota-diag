@@ -71,7 +71,13 @@ def run(exe: Path, edge: Path) -> None:
                 evaluate("Array.from(document.querySelectorAll('#nav button')).find(b=>b.textContent==='Settings').click()")
                 wait("document.querySelector('#appLanguage')?.value === 'en'")
                 wait("document.querySelector('#content')?.textContent.includes('Author: Andrei')")
+                wait("Boolean(document.querySelector('#vehicleProfileForm'))")
+                evaluate("(()=>{document.querySelector('#vehicleModel').value='RAV4 Hybrid';document.querySelector('#vehicleYear').value='2023';document.querySelector('#vehicleFamily').value='XA50';document.querySelector('#vehicleEngine').value='A25A-FXS';document.querySelector('#vehicleMarket').value='North America';document.querySelector('#vehicleProfileForm').requestSubmit()})()")
+                wait("document.querySelector('#notice')?.textContent.includes('Direct Toyota routes are blocked')")
+                evaluate("(()=>{document.querySelector('#vehicleManufacturer').value='FAW Toyota';document.querySelector('#vehicleModel').value='Corolla Cross Hybrid';document.querySelector('#vehicleYear').value='2026';document.querySelector('#vehicleFamily').value='MXGH10L-BHXJBC';document.querySelector('#vehicleEngine').value='M20G-FXS';document.querySelector('#vehicleMarket').value='China';document.querySelector('#vehicleProfileForm').requestSubmit()})()")
+                wait("document.querySelector('#notice')?.textContent.includes('exact FAW scope matches')")
                 evaluate("(()=>{const s=document.querySelector('#appLanguage');s.value='ru';s.dispatchEvent(new Event('change'))})()")
+                wait("document.querySelector('#content')?.textContent.includes('Профиль автомобиля')")
                 wait("document.documentElement.lang === 'ru' && document.querySelector('#title')?.textContent === 'Настройки'")
                 evaluate("document.querySelector('#nav button[data-tab=\"15\"]').click()")
                 wait("document.querySelector('#title')?.textContent === 'Анализ HEX'")
@@ -117,7 +123,7 @@ def run(exe: Path, edge: Path) -> None:
                 wait("document.querySelector('#integrationRows')?.textContent.includes('Not bundled: redistribution license not verified')")
                 evaluate("switchTab('Connection Manager')")
                 wait("document.querySelector('#content')?.textContent.includes('OBD-II Mode 01')")
-                print("Edge smoke: English default, language switching, ISO-TP and OBD-II screens OK")
+                print("Edge smoke: English default, profile editor/route gate, RU/EN switching, ISO-TP and OBD-II OK")
         finally:
             if browser:
                 browser.terminate()
