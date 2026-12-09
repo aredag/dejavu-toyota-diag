@@ -33,6 +33,16 @@ def run(exe: Path) -> None:
             assert api("ui-layout")["language"] == "en"
             identity = api("obd-identity")
             assert identity["available"] is False and identity["status"] == "not_run"
+            assert api("driver-transport")["selected"].get("connectionType", "") == ""
+            transport = api("driver-transport", {"type": "bluetooth"})["selected"]
+            assert transport["connectionType"] == "bluetooth"
+            assert api("link")["adapterConnectionType"] == "bluetooth"
+            try:
+                api("driver-transport", {"type": "automatic-guess"})
+            except HTTPError as error:
+                assert error.code == 400
+            else:
+                raise AssertionError("Unsupported adapter connection metadata was accepted")
             try:
                 api("action", {"Action": "obd_identify", "Consent": False})
             except HTTPError as error:
@@ -102,7 +112,7 @@ def run(exe: Path) -> None:
                 raise AssertionError("a FAW route request was allowed for a different model profile")
             catalog = api("toyo-catalog")
             assert catalog["available"] is False
-            print("API smoke: Mode 09 consent gate, locale persistence, ISO-TP, profile editor, route guard, 23 cards and integrations OK")
+            print("API smoke: adapter connection metadata, Mode 09 consent gate, locale persistence, ISO-TP, profile editor, route guard, 23 cards and integrations OK")
         finally:
             app.terminate()
             app.wait(timeout=5)

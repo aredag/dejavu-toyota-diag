@@ -3,31 +3,33 @@ package main
 import "fmt"
 
 type recordingSummary struct {
-	StartedAt        string       `json:"startedAt"`
-	LastAt           string       `json:"lastAt"`
-	LastPhase        string       `json:"lastPhase"`
-	StopReason       string       `json:"stopReason"`
-	LastError        string       `json:"lastError"`
-	Ended            bool         `json:"ended"`
-	Attempts         int          `json:"attempts"`
-	Reconnects       int          `json:"reconnects"`
-	Timeouts         int          `json:"timeouts"`
-	Replies          int          `json:"replies"`
-	Errors           int          `json:"errors"`
-	AverageLatencyMs *float64     `json:"averageLatencyMs"`
-	BitmapConfirmed  bool         `json:"bitmapConfirmed"`
-	Steps            map[string]M `json:"steps"`
-	AdvertisedPIDs   []string     `json:"advertisedPids"`
-	EnabledPIDs      []string     `json:"enabledPids"`
-	PIDCoverage      []M          `json:"pidCoverage"`
-	Version          M            `json:"version"`
-	Probe            M            `json:"probe"`
-	CandidateResults []M          `json:"candidateResults"`
-	ToyotaFrames     []M          `json:"toyotaFrames"`
-	DriverPath       string       `json:"driverPath"`
-	samplesByPID     map[string]int
-	timeoutsByPID    map[string]int
-	latencyTotal     float64
+	StartedAt               string       `json:"startedAt"`
+	LastAt                  string       `json:"lastAt"`
+	LastPhase               string       `json:"lastPhase"`
+	StopReason              string       `json:"stopReason"`
+	LastError               string       `json:"lastError"`
+	Ended                   bool         `json:"ended"`
+	Attempts                int          `json:"attempts"`
+	Reconnects              int          `json:"reconnects"`
+	Timeouts                int          `json:"timeouts"`
+	Replies                 int          `json:"replies"`
+	Errors                  int          `json:"errors"`
+	AverageLatencyMs        *float64     `json:"averageLatencyMs"`
+	BitmapConfirmed         bool         `json:"bitmapConfirmed"`
+	Steps                   map[string]M `json:"steps"`
+	AdvertisedPIDs          []string     `json:"advertisedPids"`
+	EnabledPIDs             []string     `json:"enabledPids"`
+	PIDCoverage             []M          `json:"pidCoverage"`
+	Version                 M            `json:"version"`
+	Probe                   M            `json:"probe"`
+	CandidateResults        []M          `json:"candidateResults"`
+	ToyotaFrames            []M          `json:"toyotaFrames"`
+	DriverPath              string       `json:"driverPath"`
+	AdapterConnectionType   string       `json:"adapterConnectionType"`
+	AdapterConnectionSource string       `json:"adapterConnectionSource"`
+	samplesByPID            map[string]int
+	timeoutsByPID           map[string]int
+	latencyTotal            float64
 }
 
 func (summary *recordingSummary) add(event M) {
@@ -67,6 +69,8 @@ func (summary *recordingSummary) add(event M) {
 	case "recording_context":
 		summary.Probe = obj(event["probe"])
 		summary.DriverPath = str(event["driverPath"])
+		summary.AdapterConnectionType = str(event["adapterConnectionType"])
+		summary.AdapterConnectionSource = str(event["adapterConnectionSource"])
 	case "ecu_candidate":
 		if len(summary.CandidateResults) < 100 {
 			summary.CandidateResults = append(summary.CandidateResults, event)

@@ -29,39 +29,55 @@ var engineReads = []struct {
 // A catalog row is only a route candidate; a response is session evidence.
 func scanToyotaECUs(procs map[string]*syscall.Proc, dev uint32, stop *atomic.Bool) error {
 	routes := ecumap.Routes()
-	emit(M{"event": "toyota_scan_start", "routeCount": len(routes), "service": "22 F1 81", "source": ecumap.Source})
+	emit(M{"event": "toyota_scan_start", "routeCount": len(routes), "service": "22 F1 81", "source": ecumap.Source, "channelPolicy": "one persistent J2534 channel"})
+	var ch uint32
+	code := call(procs["PassThruConnect"], uintptr(dev), 6, 0, 500000, ptr(unsafe.Pointer(&ch)))
+	if code != 0 {
+		return fmt.Errorf("Toyota ECU scan PassThruConnect: %s (%d)", statusName(code), code)
+	}
+	defer call(procs["PassThruDisconnect"], uintptr(ch))
 	for index, route := range routes {
 		if stop.Load() {
 			emit(M{"event": "toyota_scan_cancelled", "checked": index, "routeCount": len(routes), "source": ecumap.Source})
 			return nil
 		}
-		result := M{"event": "toyota_frame", "ecu": route.Name, "ecuId": route.ID, "did": "F181", "requestCAN": "0x" + route.RequestCAN, "responseCAN": "0x" + route.ResponseCAN, "state": "timeout", "catalogSource": ecumap.Source, "scanIndex": index + 1, "scanTotal": len(routes)}
-		var ch uint32
-		code := call(procs["PassThruConnect"], uintptr(dev), 6, 0, 500000, ptr(unsafe.Pointer(&ch)))
-		if code != 0 {
-			result["state"], result["detail"] = "error", statusName(code)
-			emit(result)
-			return fmt.Errorf("Toyota ECU scan %s PassThruConnect: %s (%d)", route.Name, statusName(code), code)
-		}
+		result := M{"event": "toyota_frame", "ecu": route.Name, "ecuId": route.ID, "did": "F181", "requestCAN": "0x" + route.RequestCAN, "responseCAN": "0x" + route.ResponseCAN, "state": "timeout", "catalogSource": ecumap.Source, "scanIndex": index + 1, "scanTotal": len(routes), "attempts": 1}
 		mask, pattern, flow, frame := ecuIdentityMessages(route)
 		var filter uint32
 		code = call(procs["PassThruStartMsgFilter"], uintptr(ch), 3, ptr(unsafe.Pointer(&mask)), ptr(unsafe.Pointer(&pattern)), ptr(unsafe.Pointer(&flow)), ptr(unsafe.Pointer(&filter)))
 		if code != 0 {
-			call(procs["PassThruDisconnect"], uintptr(ch))
 			result["state"], result["detail"] = "filter_error", statusName(code)
 			emit(result)
-			if code == 1 || code == 23 {
-				time.Sleep(100 * time.Millisecond)
-				continue
+			if code == 8 {
+				return fmt.Errorf("Toyota ECU scan VCI disconnected while adding filter for %s", route.Name)
 			}
-			return fmt.Errorf("Toyota ECU scan %s PassThruStartMsgFilter: %s (%d)", route.Name, statusName(code), code)
+			// A route-specific filter failure is recorded and does not prevent
+			// attempts against the remaining catalog routes.
+			time.Sleep(100 * time.Millisecond)
+			continue
 		}
 		answer, err := queryECUFrame(procs, ch, stop, route, pattern, frame, []byte{0x22, 0xf1, 0x81}, []byte{0x62, 0xf1, 0x81}, "F181")
-		call(procs["PassThruDisconnect"], uintptr(ch))
+		if err == nil && answer != nil && answer["state"] == "timeout" && !stop.Load() {
+			result["attempts"] = 2
+			result["firstAttemptLatencyMs"] = answer["latencyMs"]
+			result["retryReason"] = "no-response; retried on the same J2534 channel"
+			time.Sleep(500 * time.Millisecond)
+			answer, err = queryECUFrame(procs, ch, stop, route, pattern, frame, []byte{0x22, 0xf1, 0x81}, []byte{0x62, 0xf1, 0x81}, "F181")
+		}
+		stopCode := call(procs["PassThruStopMsgFilter"], uintptr(ch), uintptr(filter))
+		if stopCode != 0 {
+			result["state"], result["detail"] = "filter_cleanup_error", statusName(stopCode)
+			emit(result)
+			return fmt.Errorf("Toyota ECU scan could not remove response filter for %s: %s (%d)", route.Name, statusName(stopCode), stopCode)
+		}
 		if err != nil {
 			result["state"], result["detail"] = "error", err.Error()
 			emit(result)
-			return err
+			if strings.Contains(err.Error(), "ERR_DEVICE_NOT_CONNECTED") {
+				return fmt.Errorf("Toyota ECU scan stopped because the VCI disconnected: %w", err)
+			}
+			time.Sleep(100 * time.Millisecond)
+			continue
 		}
 		if answer == nil {
 			if stop.Load() {
@@ -88,7 +104,7 @@ func scanToyotaECUs(procs map[string]*syscall.Proc, dev uint32, stop *atomic.Boo
 		}
 		time.Sleep(100 * time.Millisecond)
 	}
-	emit(M{"event": "toyota_scan_complete", "routeCount": len(routes), "source": ecumap.Source})
+	emit(M{"event": "toyota_scan_complete", "routeCount": len(routes), "source": ecumap.Source, "channelPolicy": "one persistent J2534 channel"})
 	return nil
 }
 

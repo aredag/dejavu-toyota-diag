@@ -106,6 +106,13 @@ func run() error {
 		}
 		procs[n] = pr
 	}
+	if os.Args[1] == "toyota-scan" {
+		pr, err := dll.FindProc("PassThruStopMsgFilter")
+		if err != nil {
+			return fmt.Errorf("DLL does not export required J2534 function PassThruStopMsgFilter: %w", err)
+		}
+		procs["PassThruStopMsgFilter"] = pr
+	}
 	var dev, ch uint32
 	rc := call(procs["PassThruOpen"], 0, ptr(unsafe.Pointer(&dev)))
 	if e = status("PassThruOpen", rc); e != nil {

@@ -8,7 +8,8 @@
 - Live requests must not be retried through a second adapter after an ambiguous timeout or disconnect.
 - ECU writing, Security Access, DTC clearing, Active Tests, programming, coding, and calibration changes are not available.
 - Toyota-specific engine and ECU route reads require the selected local profile to match FAW China Corolla Cross Hybrid 2026 / MXGH10L-BHXJBC / M20G-FXS. Another profile may browse the cards but cannot start these requests.
-- Toyota Live catalog scan sends one read-only UDS F181 identification request sequentially to each of 23 curated routes, with up to 1.5 seconds waiting for each response and a 100 ms pause between routes. It does not sweep arbitrary CAN IDs. A timeout is inconclusive, not proof of absence. HV Battery/Motor Generator measurement DID polling remains disabled pending exact-vehicle definitions.
+- Toyota Live catalog scan holds one J2534 channel open and sends a read-only UDS F181 request sequentially to each of 23 curated routes, with up to one same-channel retry after timeout and a 100 ms inter-route pause. It does not sweep arbitrary CAN IDs. A timeout is inconclusive, not proof of absence. Route-local errors are recorded and skipped; a real VCI disconnect or filter-cleanup failure stops the scan. HV Battery/Motor Generator measurement DID polling remains disabled pending exact-vehicle definitions.
+- USB/Bluetooth connection type is an optional manual annotation in Settings; it does not control the VCI's physical path. The J2534 API does not report that path.
 - Engine DID `0x1BDD` remains excluded from automatic polling.
 - ISO-TP analysis, catalogs, imports, replay, and synthetic scenarios operate on saved or synthetic data only. They do not send Flow Control or diagnostic requests.
 - Keep VINs, recordings, factory archives, and vendor DLLs out of public commits. The repository `.gitignore` excludes these by default.

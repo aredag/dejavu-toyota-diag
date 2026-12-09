@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.20.0-dev1
+
+- Keep Toyota Live's J2534 channel open across the full catalog scan; install and remove one route filter at a time instead of reconnecting the channel per ECU.
+- Retry an F181 timeout once on the same channel after a short pause; record attempt count and per-attempt timing. Continue after route-specific negative replies, filter errors, and other recoverable request errors; stop only when the VCI disconnects or filter cleanup fails.
+- Add a saved USB/Bluetooth/unspecified connection-type label. Mark it as manually selected metadata because J2534 does not report the PC-to-VCI transport; include it in live status and recording context.
+
 ## 0.19.0-dev1
 
 - Add Toyota Live inventory scan for all 23 locally catalogued CAN routes, issuing one read-only UDS F181 identification request per route, sequentially with a 1.5-second response window and 100 ms pause.

@@ -9,10 +9,11 @@ import (
 )
 
 type adapterSelection struct {
-	Path         string `json:"path,omitempty"`
-	Architecture string `json:"architecture,omitempty"`
-	Name         string `json:"name,omitempty"`
-	Explicit     bool   `json:"explicit"`
+	Path           string `json:"path,omitempty"`
+	Architecture   string `json:"architecture,omitempty"`
+	Name           string `json:"name,omitempty"`
+	ConnectionType string `json:"connectionType,omitempty"`
+	Explicit       bool   `json:"explicit"`
 }
 
 func adapterSelectionPath(root string) string {
@@ -61,7 +62,7 @@ func firstRegisteredDriver(registered []any) string {
 
 func saveAdapterSelection(root, path string) (adapterSelection, error) {
 	if path == "" {
-		selection := adapterSelection{}
+		selection := adapterSelection{ConnectionType: loadAdapterSelection(root).ConnectionType}
 		if err := writeAdapterSelection(root, selection); err != nil {
 			return selection, err
 		}
@@ -74,11 +75,25 @@ func saveAdapterSelection(root, path string) (adapterSelection, error) {
 	if !ok {
 		return adapterSelection{}, fmt.Errorf("драйвер не найден в J2534 registry или его PE/архитектура не подтверждены; произвольные DLL не загружаются")
 	}
-	selection := adapterSelection{Path: str(item["path"]), Architecture: str(item["architecture"]), Name: str(item["name"]), Explicit: true}
+	selection := adapterSelection{Path: str(item["path"]), Architecture: str(item["architecture"]), Name: str(item["name"]), ConnectionType: loadAdapterSelection(root).ConnectionType, Explicit: true}
 	if err := writeAdapterSelection(root, selection); err != nil {
 		return adapterSelection{}, err
 	}
 	return selection, nil
+}
+
+func saveAdapterConnectionType(root, connectionType string) (adapterSelection, error) {
+	switch connectionType {
+	case "unknown", "usb", "bluetooth":
+	default:
+		return adapterSelection{}, fmt.Errorf("connection type must be unknown, usb, or bluetooth")
+	}
+	selection := loadAdapterSelection(root)
+	selection.ConnectionType = connectionType
+	if err := writeAdapterSelection(root, selection); err != nil {
+		return adapterSelection{}, err
+	}
+	return resolvedAdapter(root), nil
 }
 
 func writeAdapterSelection(root string, selection adapterSelection) error {
@@ -105,13 +120,13 @@ func resolvedAdapter(root string) adapterSelection {
 	selected := loadAdapterSelection(root)
 	if selected.Explicit {
 		if item, ok := registeredAdapter(selected.Path); ok {
-			return adapterSelection{Path: str(item["path"]), Architecture: str(item["architecture"]), Name: str(item["name"]), Explicit: true}
+			return adapterSelection{Path: str(item["path"]), Architecture: str(item["architecture"]), Name: str(item["name"]), ConnectionType: selected.ConnectionType, Explicit: true}
 		}
 	}
 	path := defaultDriver(root)
 	item, ok := registeredAdapter(path)
 	if ok {
-		return adapterSelection{Path: path, Architecture: str(item["architecture"]), Name: str(item["name"])}
+		return adapterSelection{Path: path, Architecture: str(item["architecture"]), Name: str(item["name"]), ConnectionType: selected.ConnectionType}
 	}
-	return adapterSelection{Path: path, Architecture: "unknown", Name: "Автоматический выбор"}
+	return adapterSelection{Path: path, Architecture: "unknown", Name: "Автоматический выбор", ConnectionType: selected.ConnectionType}
 }

@@ -33,7 +33,7 @@ import (
 //go:embed index.html field_tools.js dashboards.js engineering.js connection.js locale.js locales/*.json integrations.json j2534_worker_x86.bin j2534_worker_x64.bin
 var assets embed.FS
 
-const appVersion = "0.19.0-dev1"
+const appVersion = "0.20.0-dev1"
 
 type M = map[string]any
 type Record struct {
@@ -395,7 +395,12 @@ func (l *Link) view() M {
 		vs = append(vs, v)
 	}
 	sort.Slice(vs, func(i, j int) bool { return str(vs[i]["name"]) < str(vs[j]["name"]) })
-	return M{"state": l.state, "mode": l.mode, "events": ev, "probe": latestProbe(ev), "values": vs, "recording": l.record != nil, "recordName": l.recordName, "last": l.last, "auto": l.auto, "attempt": l.attempt, "driver": driver(l.root)}
+	selected := resolvedAdapter(l.root)
+	connectionType := selected.ConnectionType
+	if connectionType == "" {
+		connectionType = "unknown"
+	}
+	return M{"state": l.state, "mode": l.mode, "events": ev, "probe": latestProbe(ev), "values": vs, "recording": l.record != nil, "recordName": l.recordName, "last": l.last, "auto": l.auto, "attempt": l.attempt, "driver": driver(l.root), "adapterConnectionType": connectionType, "adapterConnectionSource": map[bool]string{true: "user_selected", false: "unknown"}[connectionType != "unknown"]}
 }
 func (l *Link) start(mode string, auto bool) error {
 	return l.startWithRecording(mode, auto, false)
@@ -697,7 +702,12 @@ func (l *Link) openRecordingLocked() error {
 	l.record = f
 	l.recordName = p
 	l.recordBytes = 0
-	l.event(M{"event": "recording_context", "driverPath": driver(l.root), "probe": latestProbe(l.events)})
+	selection := resolvedAdapter(l.root)
+	connectionType, connectionSource := selection.ConnectionType, "user_selected"
+	if connectionType == "" || connectionType == "unknown" {
+		connectionType, connectionSource = "unknown", "unknown"
+	}
+	l.event(M{"event": "recording_context", "driverPath": driver(l.root), "probe": latestProbe(l.events), "adapterConnectionType": connectionType, "adapterConnectionSource": connectionSource})
 	l.event(M{"event": "recording", "mode": l.mode})
 	return nil
 }
@@ -1217,6 +1227,29 @@ func main() {
 				selection, err := saveAdapterSelection(root, request.Path)
 				if err != nil {
 					diag.add("WARN", "J2534_SELECTION", "Adapter", err.Error(), "Выберите DLL, зарегистрированную как J2534 04.04 и с PE x86/x64.", request.Path)
+					http.Error(w, err.Error(), 400)
+					return
+				}
+				write(w, M{"selected": selection})
+				return
+			}
+			write(w, M{"selected": resolvedAdapter(root)})
+		case "api/driver-transport":
+			if r.Method == "POST" {
+				if view := link.view(); view["state"] != "Offline" && view["state"] != "Probe complete" {
+					http.Error(w, "Stop the current session before changing adapter connection metadata", 409)
+					return
+				}
+				var request struct {
+					Type string `json:"type"`
+				}
+				r.Body = http.MaxBytesReader(w, r.Body, 4096)
+				if err := json.NewDecoder(r.Body).Decode(&request); err != nil {
+					http.Error(w, "Invalid adapter connection type", 400)
+					return
+				}
+				selection, err := saveAdapterConnectionType(root, request.Type)
+				if err != nil {
 					http.Error(w, err.Error(), 400)
 					return
 				}
