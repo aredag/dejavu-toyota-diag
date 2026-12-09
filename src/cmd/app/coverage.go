@@ -60,6 +60,9 @@ func (s *Store) coverage(reportName, healthName string, includeSignals bool, gts
 			}
 		}
 		row := M{"name": name, "id": info["ecuId"], "bus": info["busId"], "connected": info["hasConnected"], "calibrations": ids, "dtc": dtc, "dataLists": captures}
+		if captures > 0 {
+			row["signalEvidence"] = "local_gtse_archive"
+		}
 		if includeSignals {
 			row["signals"] = recordedSignals(sources)
 		}

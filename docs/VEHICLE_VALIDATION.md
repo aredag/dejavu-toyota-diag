@@ -1,6 +1,6 @@
 # Vehicle validation record
 
-**Updated:** 2026-12-08. This record distinguishes historical user-reported checks from validation of the current Portable executable. No live vehicle was connected during the 0.17.2-dev1 source/release work.
+**Updated:** 2026-12-08. This record distinguishes historical user-reported checks from validation of the current Portable executable. No live vehicle was connected during development or release validation of the current 0.21.0-dev1 build.
 
 ## Historical checks reported in prior chats
 

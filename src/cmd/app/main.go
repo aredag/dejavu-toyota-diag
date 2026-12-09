@@ -33,7 +33,7 @@ import (
 //go:embed index.html field_tools.js dashboards.js engineering.js connection.js locale.js locales/*.json integrations.json j2534_worker_x86.bin j2534_worker_x64.bin
 var assets embed.FS
 
-const appVersion = "0.20.0-dev1"
+const appVersion = "0.21.0-dev2"
 
 type M = map[string]any
 type Record struct {
@@ -414,7 +414,7 @@ func (l *Link) startWithRecording(mode string, auto, record bool) error {
 			return errors.New("Toyota ECU route checks are scoped to the FAW China Corolla Cross Hybrid 2026 profile; select and verify the matching vehicle profile first")
 		}
 	}
-	if _, ok := ecumap.ForMode(mode); !ok && len(ecumap.CandidatePlan(mode)) == 0 && mode != "probe" && mode != "obd" && mode != "obd-identify" && mode != "toyota" && mode != "toyota-scan" {
+	if _, ok := ecumap.ForMode(mode); !ok && len(ecumap.CandidatePlan(mode)) == 0 && mode != "probe" && mode != "obd" && mode != "obd-identify" && mode != "obd-health" && mode != "toyota" && mode != "toyota-scan" {
 		return errors.New("invalid mode")
 	}
 	if l.cmd != nil || l.state == "Reconnecting" {
@@ -1407,10 +1407,13 @@ func main() {
 			}
 			var e error
 			switch b.Action {
-			case "probe", "obd", "toyota", "toyota_scan":
+			case "probe", "obd", "obd_health", "toyota", "toyota_scan":
 				mode := b.Action
 				if mode == "toyota_scan" {
 					mode = "toyota-scan"
+				}
+				if mode == "obd_health" {
+					mode = "obd-health"
 				}
 				e = link.startWithRecording(mode, b.Auto, b.RecordOnConnect)
 			case "obd_identify":

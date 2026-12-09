@@ -42,6 +42,12 @@ func scanToyotaECUs(procs map[string]*syscall.Proc, dev uint32, stop *atomic.Boo
 			return nil
 		}
 		result := M{"event": "toyota_frame", "ecu": route.Name, "ecuId": route.ID, "did": "F181", "requestCAN": "0x" + route.RequestCAN, "responseCAN": "0x" + route.ResponseCAN, "state": "timeout", "catalogSource": ecumap.Source, "scanIndex": index + 1, "scanTotal": len(routes), "attempts": 1}
+		if route.TxExt != nil {
+			result["requestExt"] = fmt.Sprintf("0x%02X", *route.TxExt)
+		}
+		if route.RxExt != nil {
+			result["responseExt"] = fmt.Sprintf("0x%02X", *route.RxExt)
+		}
 		mask, pattern, flow, frame := ecuIdentityMessages(route)
 		var filter uint32
 		code = call(procs["PassThruStartMsgFilter"], uintptr(ch), 3, ptr(unsafe.Pointer(&mask)), ptr(unsafe.Pointer(&pattern)), ptr(unsafe.Pointer(&flow)), ptr(unsafe.Pointer(&filter)))

@@ -23,6 +23,12 @@ For 0.17.5-dev1, `go test ./...`, `go vet ./...`, API smoke, Edge smoke in Engli
 
 The Edge smoke suite verifies English/Russian translations for the Mode 09 consent dialog, exit confirmation, and its tooltip. The rendered-copy collector captures both locales and common `title`, `placeholder`, and `aria-label` values; the locale audit rejects Russian text left in English screens.
 
+## Current 0.21.0-dev2 validation
+
+The one-shot OBD-II Health Check compiles into both Windows worker architectures and the Portable app. `go test ./...`, `go vet ./...`, API smoke, and Edge smoke pass on 0.21.0-dev2. The full rendered locale collector exceeded the available run window; the localization audit was not rerun on this binary. Checks use synthetic fixtures; they do not validate J2534 hardware or a vehicle. No vehicle or VCI was connected.
+
+Archive correlation for the current development pass found 32 local GTSE archives and 36 unique records (7 HealthCheck, 3 CANBusCheck, 26 DataList), with no parse errors. The imported records associate all 23 current route-table ECU names/logical IDs. This is an offline import/correlation result only: the archives are local and excluded from Git/Portable, raw GTSR files were not found in that local GTS+ tree, and no live hardware check was performed.
+
 
 ## Current 0.17.9-dev1 localization evidence
 

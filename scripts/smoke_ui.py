@@ -155,11 +155,15 @@ def run(exe: Path, edge: Path) -> None:
                 evaluate("switchTab('Connection Manager')")
                 wait("document.querySelector('#content')?.textContent.includes('OBD-II Mode 01')")
                 wait("Boolean(document.querySelector('#cmIdentify'))")
+                wait("document.querySelector('#cmHealth')?.textContent === 'Read-only OBD-II Health Check'")
+                evaluate("document.querySelector('#cmHealth').dispatchEvent(new PointerEvent('pointerover',{bubbles:true}))")
+                wait("document.querySelector('#controlHelp')?.textContent.includes('one-shot read-only standard OBD-II check') && !/[А-Яа-яЁё]/.test(document.querySelector('#controlHelp').textContent)")
                 wait("document.querySelector('#content')?.textContent.includes('candidate only')")
                 wait("document.querySelector('#content')?.textContent.includes('VIN')")
                 evaluate("switchTab('Toyota Live')")
                 wait("document.querySelector('#toyotaScan')?.textContent === 'Scan catalog ECUs'")
                 wait("document.querySelector('#toyotaConnection')?.textContent.includes('keeps one J2534 channel open')")
+                assert evaluate("(()=>{const old=link;link={state:'Connected',mode:'toyota-scan',recordName:'fixture.jsonl',events:[{event:'connection',message:'Worker started',mode:'toyota-scan'},{event:'toyota_frame',ecu:'Brake Booster',ecuId:466,did:'F181',requestCAN:'0x750',responseCAN:'0x758',requestExt:'0x29',responseExt:'0x29',state:'timeout'}]};updateToyotaLive();const shown=document.querySelector('#toyotaFrames').textContent.includes('0x750 [0x29] → 0x758 [0x29]');link=old;updateToyotaLive();return shown})()") is True
                 evaluate("document.querySelector('#toyotaScan').dispatchEvent(new PointerEvent('pointerover',{bubbles:true}))")
                 wait("document.querySelector('#controlHelp')?.textContent === 'Sequentially check 23 curated Toyota CAN routes using one read-only F181 identification request per route.'")
                 assert evaluate("!/[А-Яа-яЁё]/.test(document.querySelector('#controlHelp').textContent)") is True
@@ -175,6 +179,10 @@ def run(exe: Path, edge: Path) -> None:
                 wait("window.lastConfirm?.includes('Read OBD-II Mode 09') && !/[А-Яа-яЁё]/.test(window.lastConfirm)")
                 wait("document.querySelector('#cmIdentify').title.includes('Separately requests standard Mode 09')")
                 assert evaluate("!/[А-Яа-яЁё]/.test(document.querySelector('#cmIdentify').title)") is True
+                evaluate("void appLocale.setLanguage('ru')")
+                wait("document.querySelector('#cmHealth')?.textContent === 'OBD-II: полная проверка чтением'")
+                evaluate("void appLocale.setLanguage('en')")
+                wait("document.querySelector('#cmHealth')?.textContent === 'Read-only OBD-II Health Check'")
                 evaluate("document.querySelector('#exit').click()")
                 wait("window.lastConfirm?.includes('Exit the application') && !/[А-Яа-яЁё]/.test(window.lastConfirm)")
                 evaluate("void appLocale.setLanguage('ru')")

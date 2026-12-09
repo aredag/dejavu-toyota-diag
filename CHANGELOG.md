@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.21.0-dev2
+
+- Added a one-shot read-only standard OBD-II Health Check for readiness, bounded freeze-frame PIDs, stored/pending/permanent DTCs, and raw Mode 06 results.
+- Toyota Live scan results now show extended addressing bytes where present.
+- Added DTC and bitmap test vectors.
+- Documented local factory-reference provenance and copying restrictions. Factory pages and raw archives remain local.
+
+## 0.21.0-dev1
+
+- Add a one-shot read-only standard OBD-II Health Check in Connection Manager: Mode 01 MIL/readiness, an advertised bounded Mode 02 freeze-frame subset, Modes 03/07/0A DTCs, and raw Mode 06 results from responder 0x7E8.
+- Decode SAE-format DTC byte pairs and retain raw response bytes, status, NRC, and request timing in the local session report. No DTC clearing or Toyota all-ECU claim is added.
+- Label coverage and limitations in English and Russian so standard emissions OBD is clearly distinguished from Toyota GTS Health Check.
+- Show Toyota Live request/response extended-address bytes when a catalog route uses them, preserving the distinction between shared CAN ID pairs.
+
 ## 0.20.0-dev1
 
 - Keep Toyota Live's J2534 channel open across the full catalog scan; install and remove one route filter at a time instead of reconnecting the channel per ECU.

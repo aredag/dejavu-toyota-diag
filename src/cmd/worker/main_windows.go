@@ -69,7 +69,7 @@ func run() error {
 	}
 	route, identity := ecumap.ForMode(os.Args[1])
 	plan := ecumap.CandidatePlan(os.Args[1])
-	if !identity && len(plan) == 0 && os.Args[1] != "probe" && os.Args[1] != "obd" && os.Args[1] != "obd-identify" && os.Args[1] != "toyota" && os.Args[1] != "toyota-scan" {
+	if !identity && len(plan) == 0 && os.Args[1] != "probe" && os.Args[1] != "obd" && os.Args[1] != "obd-identify" && os.Args[1] != "obd-health" && os.Args[1] != "toyota" && os.Args[1] != "toyota-scan" {
 		return fmt.Errorf("usage: probe|obd|toyota DLL")
 	}
 	if len(plan) > 0 {
@@ -175,6 +175,9 @@ func run() error {
 	}
 	if os.Args[1] == "obd-identify" {
 		return readOBDIdentification(procs, ch, &stop)
+	}
+	if os.Args[1] == "obd-health" {
+		return runOBDHealth(procs, ch, &stop)
 	}
 	if os.Args[1] == "toyota" {
 		return readToyotaEngine(procs, ch, &stop)
