@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.17.4-dev1
+
+- Show an unidentified vehicle label for non-target profiles; label the exact FAW profile as manually selected and unverified.
+- Document standards-based vehicle identity and staged ECU/parameter discovery limits and options.
+- Display the author's full name in Settings and the MIT copyright notice.
+
 ## 0.17.3-dev1
 
 - Add a Settings editor for the active vehicle's make, model, year, family, engine, and market; preserve local VIN and adapter configuration and keep the Toyota route gate exact-profile-only.

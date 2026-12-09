@@ -2,7 +2,7 @@
 
 An offline-first diagnostic and trace-analysis tool for Toyota vehicles, with a focus on the FAW Toyota Corolla Cross Hybrid. It supports standard OBD-II Mode 01 through an installed J2534 driver and includes tools for saved GTS+, GTSR, J2534, UDS, ISO-TP, and CAN data.
 
-**Author:** Andrei (`aredag`)
+**Author:** Andrei Cravtov (`aredag`)
 
 The interface starts in English. Use **Settings → Interface language** to switch to Russian. Language packs are separate JSON files, so more languages can be added without changing diagnostic code.
 
@@ -82,6 +82,7 @@ The UI and protocol smoke checks use synthetic fixtures. They do not contact a c
 - `src/cmd/app/locales/` — interface dictionaries and the language index. Add a JSON dictionary and an entry to `index.json` to extend the language list.
 - `Portable/` — downloadable Windows app and empty first-run data folders.
 - `docs/CURRENT_STATE.md`, `docs/ROADMAP.md`, `docs/APP_AUDIT.md` — current implementation and priorities.
+- `docs/AUTO_DISCOVERY.md` — current vehicle/ECU discovery and safe automation roadmap.
 - `docs/OBDII.md`, `docs/TOYOTA_CATALOG.md`, `docs/DPDU.md`, `docs/VEHICLE_VALIDATION.md` — supported paths, applicability, and evidence limits.
 - `docs/J2534.md`, `docs/GTS_INTEGRATION.md`, `docs/FIRST_VEHICLE_SESSION.md`, `docs/TEST_PLAN.md` — adapter boundary, safe session procedure, and verification scope.
 - `docs/RESEARCH_SOURCES.md`, `docs/INTEGRATIONS.md`, `docs/SAFETY.md` — source review, integration lifecycle, and safety boundary.

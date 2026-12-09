@@ -50,6 +50,7 @@
 !/docs/screenshots/
 !/docs/screenshots/*.png
 !/docs/APP_AUDIT.md
+!/docs/AUTO_DISCOVERY.md
 !/docs/ARCHITECTURE.md
 !/docs/CURRENT_STATE.md
 !/docs/DPDU.md

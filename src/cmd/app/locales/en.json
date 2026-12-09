@@ -571,12 +571,11 @@
   "полный диагностический ZIP может содержать VIN, даты, пути пользователя и другие сведения. Перед передачей проверьте получателя и состав.": "The full diagnostic ZIP may contain VIN, dates, user paths and other information. Before transferring, check the recipient and composition.",
   "сохраните Health Check, затем Data List по списку ниже. Запишите результат и точное имя каждого файла. До прямого подключения закройте GTS+ и его фоновые процессы.": "save Health Check, then Data List according to the list below. Write down the result and the exact name of each file. Before connecting directly, close GTS+ and its background processes.",
   "Язык интерфейса": "Interface language",
-  "Автор: Andrei": "Author: Andrei",
   "Настройка сохранена.": "Setting saved.",
   "Язык": "Language",
   "Русский": "Russian",
   "English": "English",
-  "Author: Andrei": "Author: Andrei",
+  "Author: Andrei": "Author: Andrei Cravtov",
   "Выйти из полного экрана": "Exit full screen",
   "Локальная диагностика": "Local diagnostics",
   "Запись в ECU заблокирована": "ECU writing is disabled",
@@ -671,7 +670,6 @@
   "Каталог · нет данных Health Check · маршрут другого профиля": "Catalog · no Health Check data · route from another profile",
   "Ответил в Health Check · CAN ✓": "Responded in Health Check · CAN ✓",
   "Нет ответа в Health Check · CAN ✓": "No response in Health Check · CAN ✓",
-  "PORTABLE • v0.17.2-dev1": "PORTABLE • v0.17.3-dev1",
   "Маршруты другой конфигурации доступны только как справочная информация; прямые запросы заблокированы.": "Routes from another configuration are reference-only; direct requests are blocked.",
   "Профиль автомобиля": "Vehicle profile",
   "Профиль вводится вручную. Приложение не определяет модель по VIN. VIN, возможности адаптера и safety flags этой формой не редактируются.": "Enter this profile manually. The app does not identify a model from VIN. This form does not edit VIN, adapter capabilities, or safety flags.",
@@ -692,5 +690,9 @@
   "Сохранить профиль": "Save profile",
   "Профиль сохранён локально. Точный профиль FAW распознан по полям, введённым вручную.": "Profile saved locally. The exact FAW scope matches the manually entered fields.",
   "Профиль сохранён локально. Прямые Toyota-маршруты для него заблокированы.": "Profile saved locally. Direct Toyota routes are blocked for this profile.",
-  "GTS+ TCP 50105: TCP доступен; API не подтвержден": "GTS+ TCP 50105: TCP is available; the API is not verified"
+  "GTS+ TCP 50105: TCP доступен; API не подтвержден": "GTS+ TCP 50105: TCP is available; the API is not verified",
+  "PORTABLE • v0.17.4-dev1": "PORTABLE • v0.17.4-dev1",
+  "Автомобиль не определён": "Vehicle not identified",
+  "FAW Corolla Cross HEV · 2026 (manual profile; not vehicle-verified)": "FAW Corolla Cross HEV · 2026 (manual profile; not vehicle-verified)",
+  "Автор: Andrei Cravtov": "Author: Andrei Cravtov"
 }

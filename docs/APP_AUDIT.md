@@ -2,9 +2,9 @@
 
 **Reviewed:** 2026-12-09 against the Go source, embedded UI, Portable package, current docs, and offline smoke fixtures. This is a code and fixture review; no physical vehicle, adapter DLL, GTS+ session, or proprietary factory archive was used.
 
-The 0.17.3-dev1 follow-up adds a manual active-profile editor with a route-scope warning and offline API/Edge fixtures. It does not add profile history, VIN decoding, or new live route permissions. Go tests/vet, API and Edge smoke, and rendered locale coverage passed. Local GTSE membership and x86/x64 native fixture runs were unavailable because the archive and fixture builder are absent; see `TEST_PLAN.md`.
+The 0.17.4-dev1 follow-up labels non-target profiles as unidentified, labels the exact FAW profile as manual/unverified, and documents safe vehicle/ECU discovery stages. It does not add profile history, VIN decoding, or new live route permissions. Go tests/vet, API and Edge smoke, and rendered locale coverage passed. Local GTSE membership and x86/x64 native fixture runs were unavailable because the archive and fixture builder are absent; see `TEST_PLAN.md`.
 
-Historical on-car checks reported in prior chats are now recorded separately in `VEHICLE_VALIDATION.md`. They do not count as hardware validation of the current 0.17.3-dev1 build.
+Historical on-car checks reported in prior chats are now recorded separately in `VEHICLE_VALIDATION.md`. They do not count as hardware validation of the current 0.17.4-dev1 build.
 
 ## Current shape
 
