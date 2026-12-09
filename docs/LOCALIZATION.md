@@ -18,6 +18,8 @@ Add `dialog.exitConfirm` to every supported pack. `appLocale.text(id, fallback)`
 
 Existing screens still use Russian source text as legacy translation keys. `appLocale.t(text)` and the DOM observer keep these screens working during gradual migration. New code should use stable IDs; do not mass-rewrite mature screens without covering the rendering paths and checking data labels.
 
+Hover help uses the stable `help.<element-id>` key when a control has an ID. Keep a Russian source fallback in `describeControl`, add the matching `help.<id>` values to every locale pack, and let the audit enforce coverage for every ID it observes. Controls without IDs should use a semantic `help.*` key or a contextual label-based description; the English audit rejects generic or Russian hover output.
+
 ## Render paths
 
 `locale.js` translates DOM text and `title`, `placeholder`, and `aria-label` attributes, including newly inserted content. Custom delayed hover help is created after the observer has seen its source node, so its strings must be routed through a locale key or assigned via `appLocale.text`. When the language changes, an open help bubble is refreshed immediately.

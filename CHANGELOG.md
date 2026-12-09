@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.17.9-dev1
+
+- Replace generic English tooltips with specific translations for stable-ID controls across ECU discovery, connection, recording, trace analysis, catalog import, and exports; the full visible-control audit now finds no generic hover fallback.
+- Keep stable help keys in the locale packs and extend audits to require every observed ID and reject generic hints where a control-specific translation exists.
+
 ## 0.17.8-dev1
 
 - Audit delayed hover help across visible controls on every screen in both languages; prevent untranslated Russian tooltip text from appearing in English and provide contextual English fallback guidance.
