@@ -1,5 +1,21 @@
 # Changelog
 
+## 0.18.0-dev1
+
+- Expand live standard OBD-II Mode 01 polling to the advertised, explicitly decoded PID set 01–11, 0C–11, and 1F, including fuel status, trims, pressure, timing, and monitor/freeze-frame metadata.
+- Keep source and timestamp with live values; display ECU 0x7E8 origin and report advertised, received, unsupported, and not-polled states distinctly.
+- Avoid representing raw status-only responses as numeric zero; count valid raw responses in PID coverage.
+- Clarify that experimental Toyota Engine reads show raw responses to five archive-observed requests and do not provide all-ECU live diagnostics.
+- Keep manufacturer-specific hybrid DIDs outside automatic polling pending exact-vehicle response evidence.
+
+## 0.18.0-dev1
+
+- Expand live standard OBD-II Mode 01 polling to the advertised, explicitly decoded PID set 01–11, 0C–11, and 1F, including fuel status, trims, pressure, timing, and monitor/freeze-frame metadata.
+- Keep source and timestamp with live values; display ECU 0x7E8 origin and report advertised, received, unsupported, and not-polled states distinctly.
+- Avoid representing raw status-only responses as numeric zero; count valid raw responses in PID coverage.
+- Clarify that experimental Toyota Engine reads show raw responses to five archive-observed requests and do not provide all-ECU live diagnostics.
+- Keep manufacturer-specific hybrid DIDs outside automatic polling pending exact-vehicle response evidence.
+
 ## 0.17.9-dev1
 
 - Replace generic English tooltips with specific translations for stable-ID controls across ECU discovery, connection, recording, trace analysis, catalog import, and exports; the full visible-control audit now finds no generic hover fallback.

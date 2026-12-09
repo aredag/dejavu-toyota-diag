@@ -216,7 +216,8 @@ func run() error {
 			supported = append(supported, pid)
 		}
 	}
-	for _, pid := range []byte{5, 12, 13, 17, 4, 11, 15, 16, 31} {
+	// Poll every advertised PID in this explicit, standard Mode 01 decode set.
+	for _, pid := range []byte{1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 31} {
 		if bitmap&(1<<(32-pid)) != 0 {
 			enabled = append(enabled, pid)
 		}
@@ -244,14 +245,43 @@ func run() error {
 				continue
 			}
 			var val float64
-			var name, unit string
+			var name, unit, description, display string
+			var displayParts []string
 			switch pid {
+			case 1:
+				if len(raw) < 4 {
+					continue
+				}
+				mil := "off"
+				if raw[0]&0x80 != 0 {
+					mil = "on"
+				}
+				name, description = "Monitor status since DTCs cleared", "MIL state and diagnostic trouble-code count reported by the engine ECU."
+				display = fmt.Sprintf("MIL %s · %d DTCs · raw %02X %02X %02X %02X", mil, raw[0]&0x7f, raw[0], raw[1], raw[2], raw[3])
+			case 2:
+				if len(raw) < 2 {
+					continue
+				}
+				name, description = "Freeze-frame trigger DTC", "The DTC associated with the stored freeze-frame snapshot; shown as raw bytes, not decoded into a fault description."
+				display = fmt.Sprintf("%02X %02X", raw[0], raw[1])
+			case 3:
+				if len(raw) < 1 {
+					continue
+				}
+				name, description = "Fuel system status", "Open/closed-loop fuel-control state reported for each available bank."
+				displayParts = append(displayParts, "Bank 1: "+fuelSystemStatus(raw[0]))
+				if len(raw) > 1 {
+					displayParts = append(displayParts, "Bank 2: "+fuelSystemStatus(raw[1]))
+				}
 			case 4:
 				val, name, unit = float64(raw[0])*100/255, "Calculated engine load", "%"
+				description = "Calculated engine load; 0–100 percent scale."
 			case 11:
 				val, name, unit = float64(raw[0]), "Intake manifold pressure", "kPa"
+				description = "Absolute pressure in the intake manifold."
 			case 15:
 				val, name, unit = float64(raw[0])-40, "Intake air temperature", "°C"
+				description = "Intake-air temperature, with the standard 40 °C offset."
 			case 16, 31:
 				if len(raw) < 2 {
 					continue
@@ -259,13 +289,28 @@ func run() error {
 				val = float64(uint16(raw[0])<<8 | uint16(raw[1]))
 				if pid == 16 {
 					val, name, unit = val/100, "Mass air flow", "g/s"
+					description = "Air mass entering the engine per second."
 				} else {
 					name, unit = "Engine run time", "s"
+					description = "Time since the engine was started."
 				}
 			case 5:
 				val = float64(raw[0]) - 40
 				name = "Coolant temperature"
 				unit = "°C"
+				description = "Engine coolant temperature, with the standard 40 °C offset."
+			case 6, 7, 8, 9:
+				val = (float64(raw[0])*100/128 - 100)
+				banks := []string{"bank 1", "bank 1", "bank 2", "bank 2"}
+				kinds := []string{"short-term", "long-term", "short-term", "long-term"}
+				name, unit = kinds[pid-6]+" fuel trim · "+banks[pid-6], "%"
+				description = "Fuel-mixture correction reported by the engine ECU; negative and positive values are relative to nominal fueling."
+			case 10:
+				val, name, unit = float64(raw[0])*3, "Fuel pressure", "kPa"
+				description = "Gauge fuel pressure; standard scale is 3 kPa per data byte."
+			case 14:
+				val, name, unit = float64(raw[0])/2-64, "Ignition timing advance", "°"
+				description = "Ignition timing advance relative to top dead center."
 			case 12:
 				if len(raw) < 2 {
 					continue
@@ -273,16 +318,24 @@ func run() error {
 				val = float64(uint16(raw[0])<<8|uint16(raw[1])) / 4
 				name = "Engine speed"
 				unit = "rpm"
+				description = "Engine crankshaft speed."
 			case 13:
 				val = float64(raw[0])
 				name = "Vehicle speed"
 				unit = "km/h"
+				description = "Vehicle speed reported by the powertrain ECU."
 			case 17:
 				val = float64(raw[0]) * 100 / 255
 				name = "Throttle position"
 				unit = "%"
+				description = "Absolute throttle position; 0–100 percent scale."
 			}
-			emit(M{"event": "sample", "pid": pid, "name": name, "unit": unit, "value": val})
+			sample := M{"event": "sample", "pid": pid, "name": name, "unit": unit, "display": display, "displayParts": displayParts, "description": description,
+				"source": "OBD-II Mode 01 · ECU 0x7E8"}
+			if pid != 1 && pid != 2 && pid != 3 {
+				sample["value"] = val
+			}
+			emit(sample)
 			any = true
 			time.Sleep(250 * time.Millisecond)
 		}
@@ -297,4 +350,16 @@ func run() error {
 		time.Sleep(750 * time.Millisecond)
 	}
 	return nil
+}
+
+func fuelSystemStatus(value byte) string {
+	statuses := map[byte]string{
+		1: "open loop · insufficient temperature", 2: "closed loop · oxygen feedback",
+		4: "open loop · engine load/deceleration", 8: "open loop · system fault",
+		16: "closed loop · feedback fault",
+	}
+	if status, ok := statuses[value]; ok {
+		return status
+	}
+	return fmt.Sprintf("unknown status 0x%02X", value)
 }

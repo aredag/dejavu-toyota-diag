@@ -4,11 +4,13 @@
 
 The application can request standard OBD-II Mode 01 engine parameters through a registered J2534 driver. It checks advertised PID support before reading. Availability depends on the vehicle, ECU state, selected protocol, driver, adapter, and PID bitmap. A successful driver Probe only verifies that the registered DLL opens and returns version information; it does not prove vehicle communication.
 
+The current read-only live subset is PIDs `01`–`11`, `0C`–`11`, and `1F`, but only when ECU `0x7E8` advertises them in its bitmap. It decodes monitor status, freeze-frame trigger DTC bytes, fuel-system state, calculated load, coolant temperature, fuel trims, pressure, intake pressure, RPM, speed, timing, intake temperature, MAF, throttle, and run time. PID `02` remains raw DTC bytes; it is not presented as a fault description. The worker polls sequentially with a 250 ms inter-PID delay and 750 ms cycle delay; actual refresh period is longer and depends on adapter/ECU response timeouts. PID `20` and later ranges are reported as not polled. This does not provide complete OBD service coverage or multi-ECU polling.
+
 Historical user reports record eight engine parameters read on the target car through Autel using Mode 01. The precise application build and raw capture were not identified in the chat record; see [vehicle validation](VEHICLE_VALIDATION.md). Do not describe this as a current-build hardware test.
 
 ## Coverage boundary
 
-Generic OBD-II is generally powertrain/emissions focused. Support for a service, PID, freeze-frame item, VIN/calibration identifier, or enhanced manufacturer data must be established from a real response. ECU cards and third-party catalogs do not establish support by themselves. The current app does not claim every OBD-II service or every scanner is supported.
+Generic OBD-II is generally powertrain/emissions focused. Values shown on the J2534 / Live screen are real-time responses when connected; reports and traces can also be reviewed offline. Support for a service, PID, freeze-frame item, VIN/calibration identifier, or enhanced manufacturer data must be established from a real response. ECU cards and third-party catalogs do not establish support by themselves. The current app does not claim every OBD-II service or every scanner is supported.
 
 Mode 04 clears emissions diagnostic information and is outside the normal read-only workflow. Do not add it as an ordinary dashboard action. Do not present unsupported services as implemented. Record each live value with source ECU/service/PID, units, timestamp, and status when the corresponding feature exists.
 

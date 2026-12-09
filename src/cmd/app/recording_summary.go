@@ -78,13 +78,11 @@ func (summary *recordingSummary) add(event M) {
 	case "version":
 		summary.Version = M{"api": event["api"], "dll": event["dll"], "firmware": event["firmware"]}
 	case "sample":
-		if _, ok := event["value"].(float64); ok {
-			if summary.samplesByPID == nil {
-				summary.samplesByPID = map[string]int{}
-			}
-			if value, ok := event["pid"].(float64); ok && value > 0 && value <= 255 {
-				summary.samplesByPID[fmt.Sprintf("%02X", int(value))]++
-			}
+		if summary.samplesByPID == nil {
+			summary.samplesByPID = map[string]int{}
+		}
+		if value, ok := event["pid"].(float64); ok && value > 0 && value <= 255 {
+			summary.samplesByPID[fmt.Sprintf("%02X", int(value))]++
 		}
 	case "ready":
 		summary.AdvertisedPIDs = pidStrings(event["advertisedPIDs"])
