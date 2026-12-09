@@ -87,3 +87,4 @@
 /Portable/logs/**
 !/Portable/logs/.gitkeep
 /Portable/data/ui-layout.json
+/Portable/data/identification/**

@@ -128,7 +128,10 @@ def run(exe: Path, edge: Path) -> None:
                 wait("document.querySelector('#integrationRows')?.textContent.includes('Not bundled: redistribution license not verified')")
                 evaluate("switchTab('Connection Manager')")
                 wait("document.querySelector('#content')?.textContent.includes('OBD-II Mode 01')")
-                print("Edge smoke: English default, profile editor/route gate, RU/EN switching, ISO-TP and OBD-II OK")
+                wait("Boolean(document.querySelector('#cmIdentify'))")
+                wait("document.querySelector('#content')?.textContent.includes('candidate only')")
+                wait("document.querySelector('#content')?.textContent.includes('VIN')")
+                print("Edge smoke: English default, profile editor/route gate, RU/EN switching, ISO-TP, OBD-II and Mode 09 privacy UX OK")
         finally:
             if browser:
                 browser.terminate()

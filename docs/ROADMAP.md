@@ -13,7 +13,7 @@ Roadmap for broad, evidence-based OBD-II and Toyota diagnostics. The target prio
 ## P1 — make live OBD-II usable and transparent
 
 - Provide clear connection state, adapter/driver identity, supported PID list, request pacing, timeout/cancel handling, and local session recording.
-- Add opt-in local Mode 09 VIN/calibration identification as a candidate, with privacy redaction and no automatic profile promotion.
+- Extend the opt-in Mode 09 candidate flow with multiple responder addresses and explicit user-controlled profile matching; current implementation reads only 0x7E8 and never auto-promotes.
 - Merge live-session ECU responses and imported Health Check/GTSR evidence without treating static route cards as detected ECUs.
 - Show supported current data and DTC/readiness only when the corresponding standard response was actually received.
 - Add unit-aware graphs, pause/resume, CSV/JSON export, and a privacy-safe report with VIN redacted by default.

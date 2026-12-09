@@ -53,5 +53,17 @@
   "Catalog · no Health Check data · CAN ✓": "Каталог · нет данных Health Check · CAN ✓",
   "Route-based live reads are gated to the exact FAW China Corolla Cross Hybrid 2026 profile; another vehicle sees reference-only routes and cannot start these requests": "Прямое чтение маршрутов доступно только для точного профиля FAW Corolla Cross Hybrid 2026 (Китай); для другого автомобиля маршруты остаются справочными и запросы не запускаются",
   "Автор: Andrei Cravtov": "Автор: Andrei Cravtov",
-  "FAW Corolla Cross HEV · 2026 (manual profile; not vehicle-verified)": "FAW Corolla Cross HEV · 2026 (профиль выбран вручную; автомобиль не подтверждён)"
+  "FAW Corolla Cross HEV · 2026 (manual profile; not vehicle-verified)": "FAW Corolla Cross HEV · 2026 (профиль выбран вручную; автомобиль не подтверждён)",
+  "OBD-II Mode 09 · Candidate identity": "OBD-II Mode 09 · Идентификация-кандидат",
+  "Mode 09 identity · local": "Идентификация Mode 09 · локально",
+  "Identity not requested. This is a candidate only and never changes the active vehicle profile automatically.": "Идентификаторы ещё не запрашивались. Это только кандидат; активный профиль автомобиля автоматически не меняется.",
+  "Status:": "Статус:",
+  "VIN:": "VIN:",
+  "not received": "не получен",
+  "not checked": "не проверен",
+  "no data": "нет данных",
+  "ECU response": "Ответ ECU",
+  "saved locally": "сохранено локально",
+  "Full VIN stays local; identity is a candidate and does not change the active profile.": "Полный VIN остаётся локально; это только кандидат и активный профиль не меняется.",
+  "Отдельно запрашивает стандартные Mode 09 PID 00, 02, 04 и 06 только после явного подтверждения. VIN сохраняется локально, в интерфейсе показывается маска.": "Отдельно запрашивает стандартные Mode 09 PID 00, 02, 04 и 06 только после явного подтверждения. VIN сохраняется локально, в интерфейсе показывается маска."
 }

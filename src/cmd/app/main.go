@@ -33,7 +33,7 @@ import (
 //go:embed index.html field_tools.js dashboards.js engineering.js connection.js locale.js locales/*.json integrations.json j2534_worker_x86.bin j2534_worker_x64.bin
 var assets embed.FS
 
-const appVersion = "0.17.4-dev1"
+const appVersion = "0.17.5-dev1"
 
 type M = map[string]any
 type Record struct {
@@ -409,7 +409,7 @@ func (l *Link) startWithRecording(mode string, auto, record bool) error {
 			return errors.New("Toyota ECU route checks are scoped to the FAW China Corolla Cross Hybrid 2026 profile; select and verify the matching vehicle profile first")
 		}
 	}
-	if _, ok := ecumap.ForMode(mode); !ok && len(ecumap.CandidatePlan(mode)) == 0 && mode != "probe" && mode != "obd" && mode != "toyota" {
+	if _, ok := ecumap.ForMode(mode); !ok && len(ecumap.CandidatePlan(mode)) == 0 && mode != "probe" && mode != "obd" && mode != "obd-identify" && mode != "toyota" {
 		return errors.New("invalid mode")
 	}
 	if l.cmd != nil || l.state == "Reconnecting" {
@@ -516,10 +516,22 @@ func (l *Link) launchLocked() error {
 			l.mu.Lock()
 			if l.generation == g {
 				l.heartbeat = time.Now()
+				if str(m["event"]) == "obd_identity_result" {
+					public, storeErr := storeOBDIdentity(l.root, m)
+					m = public
+					m["event"] = "obd_identity_result"
+					if storeErr != nil {
+						m["storageStatus"] = "failed"
+					} else {
+						m["storageStatus"] = "saved_locally"
+					}
+				}
 				l.event(m)
 				switch str(m["event"]) {
 				case "ready":
 					l.state = "Connected"
+				case "obd_identity_result":
+					l.state = "Identity complete"
 				case "toyota_frame":
 					if m["state"] == "reply" {
 						l.state = "Connected"
@@ -1290,6 +1302,12 @@ func main() {
 			write(w, v)
 		case "api/link":
 			write(w, link.view())
+		case "api/obd-identity":
+			identity := loadPublicOBDIdentity(root)
+			if identity["available"] == true {
+				identity["storageStatus"] = "saved_locally"
+			}
+			write(w, identity)
 		case "api/scan":
 			if r.Method != "POST" {
 				http.Error(w, "method", 405)
@@ -1345,6 +1363,7 @@ func main() {
 				Enable          bool
 				RecordOnConnect bool
 				ECUId           int
+				Consent         bool
 			}
 			r.Body = http.MaxBytesReader(w, r.Body, 4096)
 			if json.NewDecoder(r.Body).Decode(&b) != nil {
@@ -1355,6 +1374,12 @@ func main() {
 			switch b.Action {
 			case "probe", "obd", "toyota":
 				e = link.startWithRecording(b.Action, b.Auto, b.RecordOnConnect)
+			case "obd_identify":
+				if !b.Consent {
+					e = errors.New("explicit consent is required before reading Mode 09 vehicle identity")
+				} else {
+					e = link.startWithRecording("obd-identify", false, false)
+				}
 			case "ecu_check":
 				e = link.startWithRecording(fmt.Sprintf("ecu-check:%d", b.ECUId), false, true)
 			case "ecu_identity":

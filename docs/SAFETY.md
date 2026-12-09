@@ -1,6 +1,7 @@
 # Safety boundary
 
 - Standard OBD-II Mode 01 is the supported live diagnostic path. It checks the reported PID bitmap and reads only supported engine parameters through a registered J2534 driver.
+- Opt-in Mode 09 candidate identification is a separate explicit action. It checks the support bitmap before requesting VIN/CALID/CVN, stores full VIN only in the private local identity file, masks VIN in UI/API/events, and never changes the active profile. Do not share `data/identification/obd-identity.json` without reviewing it.
 - Historical user reports describe eight Mode 01 engine parameters read on the target car through Autel. This predates or lacks an exact app-build identifier and does not certify the current Portable executable; see `VEHICLE_VALIDATION.md`.
 - Prior GTS+ Health Check reports showed Engine `Com`, `DTC 0`; a later separate Engine request timed out. Archived GTSE Battery/Motor Generator data are historical records, not proof of current live ECU access.
 - A successful J2534 Probe confirms that the registered driver can be opened and queried for its version. It does not confirm vehicle communication or compatibility with every scanner.

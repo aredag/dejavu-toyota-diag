@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.17.5-dev1
+
+- Add a separate opt-in OBD-II Mode 09 candidate identification action for supported VIN, CALID, and CVN PIDs.
+- Keep full VIN only in a private local identity file; expose a mask through UI/API/events and do not record or automatically change the vehicle profile.
+- Add synthetic Mode 09 parser vectors, consent-gate coverage, and Connection Manager privacy status.
+
 ## 0.17.4-dev1
 
 - Show an unidentified vehicle label for non-target profiles; label the exact FAW profile as manually selected and unverified.

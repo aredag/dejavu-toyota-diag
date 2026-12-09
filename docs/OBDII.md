@@ -15,3 +15,9 @@ Mode 04 clears emissions diagnostic information and is outside the normal read-o
 ## Adapter scope
 
 Current live transport is via registered J2534 drivers and isolated x86/x64 workers. Other ELM327 serial, Bluetooth, Wi-Fi, native CAN, and D-PDU transports require separate implementations and physical-device validation. Compatibility must be stated per adapter, driver version, architecture, protocol, and vehicle test.
+
+## Opt-in Mode 09 candidate identification
+
+The Connection Manager offers a separate, explicit Mode 09 action. After confirmation, the worker requests PID 00 and only then requests PID 02 (VIN), 04 (CALID), and 06 (CVN) when the ECU advertises them. This is a generic candidate identity result from response address 0x7E8; it does not identify the vehicle model or promote the active profile. Other responding ECU addresses and multi-ECU arbitration are not implemented.
+
+The full VIN is stored only in `data/identification/obd-identity.json` with private file permissions where supported. The UI/API expose only a masked VIN; Mode 09 does not create a session recording, and raw VIN is removed before events reach normal session logs. Treat CALID/CVN and the local identity file as sensitive. No live vehicle verification was done for this implementation.

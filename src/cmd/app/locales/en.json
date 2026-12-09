@@ -691,8 +691,12 @@
   "Профиль сохранён локально. Точный профиль FAW распознан по полям, введённым вручную.": "Profile saved locally. The exact FAW scope matches the manually entered fields.",
   "Профиль сохранён локально. Прямые Toyota-маршруты для него заблокированы.": "Profile saved locally. Direct Toyota routes are blocked for this profile.",
   "GTS+ TCP 50105: TCP доступен; API не подтвержден": "GTS+ TCP 50105: TCP is available; the API is not verified",
-  "PORTABLE • v0.17.4-dev1": "PORTABLE • v0.17.4-dev1",
   "Автомобиль не определён": "Vehicle not identified",
   "FAW Corolla Cross HEV · 2026 (manual profile; not vehicle-verified)": "FAW Corolla Cross HEV · 2026 (manual profile; not vehicle-verified)",
-  "Автор: Andrei Cravtov": "Author: Andrei Cravtov"
+  "Автор: Andrei Cravtov": "Author: Andrei Cravtov",
+  "OBD-II Mode 09 · Candidate identity": "OBD-II Mode 09 · Candidate identity",
+  "Mode 09 identity · local": "Mode 09 identity · local",
+  "Identity not requested. This is a candidate only and never changes the active vehicle profile automatically.": "Identity not requested. This is a candidate only and never changes the active vehicle profile automatically.",
+  "PORTABLE • v0.17.5-dev1": "PORTABLE • v0.17.5-dev1",
+  "Отдельно запрашивает стандартные Mode 09 PID 00, 02, 04 и 06 только после явного подтверждения. VIN сохраняется локально, в интерфейсе показывается маска.": "Separately requests standard Mode 09 PIDs 00, 02, 04, and 06 only after explicit confirmation. VIN is stored locally and shown masked in the interface."
 }

@@ -31,6 +31,14 @@ def run(exe: Path) -> None:
                     return json.load(response)
 
             assert api("ui-layout")["language"] == "en"
+            identity = api("obd-identity")
+            assert identity["available"] is False and identity["status"] == "not_run"
+            try:
+                api("action", {"Action": "obd_identify", "Consent": False})
+            except HTTPError as error:
+                assert error.code == 400 and "consent" in error.read().decode("utf-8")
+            else:
+                raise AssertionError("Mode 09 action was accepted without explicit consent")
             languages = json.loads(urlopen(base + "locales/index.json", timeout=10).read())
             assert languages.get("en") == "English" and languages.get("ru") == "Русский", languages
             assert json.loads(urlopen(base + "locales/en.json", timeout=10).read())
@@ -94,7 +102,7 @@ def run(exe: Path) -> None:
                 raise AssertionError("a FAW route request was allowed for a different model profile")
             catalog = api("toyo-catalog")
             assert catalog["available"] is False
-            print("API smoke: locale persistence, ISO-TP, profile editor, route guard, 23 cards and integrations OK")
+            print("API smoke: Mode 09 consent gate, locale persistence, ISO-TP, profile editor, route guard, 23 cards and integrations OK")
         finally:
             app.terminate()
             app.wait(timeout=5)
