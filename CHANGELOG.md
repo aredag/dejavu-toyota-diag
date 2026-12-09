@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.17.7-dev1
+
+- Fix the English Engine ECU card hover tooltip and refresh the visible tooltip when the interface language changes.
+- Add Edge regression coverage that checks the Engine tooltip in English and Russian; collect delayed hover help during the localization audit.
+
 ## 0.17.6-dev1
 
 - Route browser confirmation dialogs through the active locale dictionary so Mode 09 consent and app exit confirmations follow English/Russian Settings.

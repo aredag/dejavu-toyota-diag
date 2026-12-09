@@ -51,21 +51,44 @@ def collect(exe: Path, edge: Path) -> dict[str, list[str]]:
                     time.sleep(.1)
                 tabs = evaluate("Array.from(document.querySelectorAll('#nav button')).map(b=>({name:b.querySelector('.nav-label')?.textContent||b.title}))") or []
                 result = {}
+                def rendered_values():
+                    return evaluate("""(() => {
+                      const values = new Set();
+                      const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+                      while (walker.nextNode()) { if(walker.currentNode.parentElement?.closest('script,style')) continue; const value = walker.currentNode.nodeValue.trim(); if (value) values.add(value); }
+                      document.querySelectorAll('body [placeholder],body [title],body [aria-label],body button,body option,label,summary').forEach(el=>{
+                        for (const key of ['placeholder','title','aria-label']) if(el.getAttribute(key)) values.add(key+': '+el.getAttribute(key).trim());
+                        if(['BUTTON','OPTION'].includes(el.tagName) && el.textContent.trim()) values.add(el.textContent.trim());
+                      });
+                      return [...values];
+                    })()""") or []
                 for locale in ("en", "ru"):
                     evaluate(f"appLocale.setLanguage({json.dumps(locale)})")
                     for index, tab in enumerate(tabs):
                         evaluate(f"document.querySelectorAll('#nav button')[{index}].click()")
                         time.sleep(.05)
-                        result[f"{locale}:{tab['name']}"] = evaluate("""(() => {
-                          const values = new Set();
-                          const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
-                          while (walker.nextNode()) { if(walker.currentNode.parentElement?.closest('script,style')) continue; const value = walker.currentNode.nodeValue.trim(); if (value) values.add(value); }
-                          document.querySelectorAll('body [placeholder],body [title],body [aria-label],body button,body option,label,summary').forEach(el=>{
-                            for (const key of ['placeholder','title','aria-label']) if(el.getAttribute(key)) values.add(el.getAttribute(key).trim());
-                            if(['BUTTON','OPTION'].includes(el.tagName) && el.textContent.trim()) values.add(el.textContent.trim());
-                          });
-                          return [...values];
-                        })()""") or []
+                        result[f"{locale}:{tab['name']}"] = rendered_values()
+                        if tab["name"] == "Car blocks":
+                            deadline = time.monotonic() + 10
+                            while time.monotonic() < deadline and not evaluate("document.querySelectorAll('#ecuTiles .ecu-tile').length"):
+                                time.sleep(.1)
+                            evaluate("Array.from(document.querySelectorAll('#ecuTiles .ecu-tile')).find(b=>/Engine/i.test(b.textContent))?.click()")
+                            deadline = time.monotonic() + 5
+                            while time.monotonic() < deadline and evaluate("document.querySelector('#ecuDetails h3')?.textContent !== 'Engine'"):
+                                time.sleep(.1)
+                            time.sleep(.05)
+                            result[f"{locale}:{tab['name']}:Engine card"] = rendered_values()
+                            targets = evaluate("""(() => {
+                              const engine = [...document.querySelectorAll('#ecuTiles .ecu-tile')].find(b=>/Engine/i.test(b.textContent));
+                              return [engine,...document.querySelectorAll('#ecuDetails button,#ecuDetails input:not([type=hidden]),#ecuDetails select,#ecuDetails summary')].filter(Boolean).map((el,i)=>({index:i,label:el.textContent.trim()||el.getAttribute('aria-label')||el.id}));
+                            })()""") or []
+                            for target in targets:
+                                evaluate(f"""(()=>{{const all=[...document.querySelectorAll('#ecuTiles .ecu-tile'),...document.querySelectorAll('#ecuDetails button,#ecuDetails input:not([type=hidden]),#ecuDetails select,#ecuDetails summary')];all[{target['index']}].dispatchEvent(new PointerEvent('pointerover',{{bubbles:true}}))}})()""")
+                                time.sleep(.65)
+                                tip = evaluate("!document.querySelector('#controlHelp')?.hidden ? document.querySelector('#controlHelp').textContent.trim() : ''")
+                                if tip:
+                                    result[f"{locale}:{tab['name']}:Engine hover:{target['label']}"] = [tip]
+                                evaluate(f"""(()=>{{const all=[...document.querySelectorAll('#ecuTiles .ecu-tile'),...document.querySelectorAll('#ecuDetails button,#ecuDetails input:not([type=hidden]),#ecuDetails select,#ecuDetails summary')];all[{target['index']}].dispatchEvent(new PointerEvent('pointerout',{{bubbles:true,relatedTarget:document.body}}))}})()""")
                 return result
         finally:
             if browser:

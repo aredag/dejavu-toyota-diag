@@ -24,6 +24,10 @@ For 0.17.5-dev1, `go test ./...`, `go vet ./...`, API smoke, Edge smoke in Engli
 The Edge smoke suite verifies English/Russian translations for the Mode 09 consent dialog, exit confirmation, and its tooltip. The rendered-copy collector captures both locales and common `title`, `placeholder`, and `aria-label` values; the locale audit rejects Russian text left in English screens.
 
 
-## Current 0.17.6-dev1 localization evidence
+## Current 0.17.7-dev1 localization evidence
+
+Edge smoke verifies the delayed Engine ECU card hover tooltip in English and Russian, including language changes while the tooltip is visible. API smoke and Go test/vet passed. The rendered UI audit captured 8,746 values across 70 locale/screen pairs, including the Engine card and hovered controls; no Russian remains on English screens. No vehicle or VCI was used.
+
+## Previous 0.17.6-dev1 localization evidence
 
 Edge smoke passed for English and Russian Mode 09/exit confirmations and tooltip text. The rendered UI audit captured 6,269 text/attribute values across 64 locale/screen pairs; it found no Russian text on English screens and verified both dictionaries contain all native-dialog keys. API smoke passed. No live vehicle or VCI was used.

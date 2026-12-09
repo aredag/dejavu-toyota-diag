@@ -98,6 +98,17 @@ def run(exe: Path, edge: Path) -> None:
                 wait("document.querySelector('#ecuBoardCount')?.textContent.includes('23 blocks · test offline catalog')")
                 wait("document.querySelector('#ecuTiles').textContent.includes('Catalog · no Health Check data · CAN ✓')")
                 wait("Boolean(document.querySelector('#ecuIdentify'))")
+                wait("document.documentElement.lang === 'en'")
+                evaluate("(()=>{const t=Array.from(document.querySelectorAll('#ecuTiles .ecu-tile')).find(x=>x.textContent.includes('Engine'));t.dispatchEvent(new PointerEvent('pointerover',{bubbles:true}))})()")
+                wait("!document.querySelector('#controlHelp')?.hidden && document.querySelector('#controlHelp')?.textContent === \"Shows the selected ECU's status, routes, and saved data.\"")
+                assert evaluate("!/[А-Яа-яЁё]/.test(document.querySelector('#controlHelp').textContent)") is True
+                evaluate("void appLocale.setLanguage('ru')")
+                wait("document.documentElement.lang === 'ru'")
+                wait("!document.querySelector('#controlHelp')?.hidden && document.querySelector('#controlHelp')?.textContent === 'Показывает статус, маршруты и сохранённые данные выбранного блока.'")
+                evaluate("void appLocale.setLanguage('en')")
+                wait("document.documentElement.lang === 'en'")
+                wait("!document.querySelector('#controlHelp')?.hidden && document.querySelector('#controlHelp')?.textContent === \"Shows the selected ECU's status, routes, and saved data.\"")
+                evaluate("document.querySelector('#controlHelp').hidden=true")
                 profile.write_text(json.dumps({"manufacturer": "Toyota", "model": "RAV4 Hybrid",
                                                "modelYear": 2023, "modelFamily": "XA50",
                                                "engine": "A25A-FXS", "market": "North America", "vin": ""}),
@@ -145,7 +156,7 @@ def run(exe: Path, edge: Path) -> None:
                 assert evaluate("/[А-Яа-яЁё]/.test(window.lastConfirm)") is True
                 evaluate("void appLocale.setLanguage('en')")
                 wait("document.querySelector('#cmIdentify').title.includes('Separately requests standard Mode 09')")
-                print("Edge smoke: English/Russian tooltips and native confirmations, profile/route gate, ISO-TP, OBD-II and Mode 09 OK")
+                print("Edge smoke: Engine hover tooltip in English/Russian, native confirmations, profile/route gate, ISO-TP, OBD-II and Mode 09 OK")
         finally:
             if browser:
                 browser.terminate()

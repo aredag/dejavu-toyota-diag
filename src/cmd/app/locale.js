@@ -58,6 +58,7 @@
     language = next;
     document.documentElement.lang = language;
     apply();
+    window.refreshControlHelp?.();
     return language;
   }
 
