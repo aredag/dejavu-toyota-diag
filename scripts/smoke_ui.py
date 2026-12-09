@@ -102,6 +102,11 @@ def run(exe: Path, edge: Path) -> None:
                 evaluate("(()=>{const t=Array.from(document.querySelectorAll('#ecuTiles .ecu-tile')).find(x=>x.textContent.includes('Engine'));t.dispatchEvent(new PointerEvent('pointerover',{bubbles:true}))})()")
                 wait("!document.querySelector('#controlHelp')?.hidden && document.querySelector('#controlHelp')?.textContent === \"Shows the selected ECU's status, routes, and saved data.\"")
                 assert evaluate("!/[А-Яа-яЁё]/.test(document.querySelector('#controlHelp').textContent)") is True
+                evaluate("document.querySelector('#ecuBoardSearch').dispatchEvent(new PointerEvent('pointerover',{bubbles:true}))")
+                wait("document.querySelector('#controlHelp')?.textContent === 'Enter a value or search using this field.'")
+                assert evaluate("!/[А-Яа-яЁё]/.test(document.querySelector('#controlHelp').textContent)") is True
+                evaluate("(()=>{const t=Array.from(document.querySelectorAll('#ecuTiles .ecu-tile')).find(x=>x.textContent.includes('Engine'));t.dispatchEvent(new PointerEvent('pointerover',{bubbles:true}))})()")
+                wait("document.querySelector('#controlHelp')?.textContent === \"Shows the selected ECU's status, routes, and saved data.\"")
                 evaluate("void appLocale.setLanguage('ru')")
                 wait("document.documentElement.lang === 'ru'")
                 wait("!document.querySelector('#controlHelp')?.hidden && document.querySelector('#controlHelp')?.textContent === 'Показывает статус, маршруты и сохранённые данные выбранного блока.'")
@@ -156,7 +161,7 @@ def run(exe: Path, edge: Path) -> None:
                 assert evaluate("/[А-Яа-яЁё]/.test(window.lastConfirm)") is True
                 evaluate("void appLocale.setLanguage('en')")
                 wait("document.querySelector('#cmIdentify').title.includes('Separately requests standard Mode 09')")
-                print("Edge smoke: Engine hover tooltip in English/Russian, native confirmations, profile/route gate, ISO-TP, OBD-II and Mode 09 OK")
+                print("Edge smoke: Engine and generic hover help in English/Russian, native confirmations, profile/route gate, ISO-TP, OBD-II and Mode 09 OK")
         finally:
             if browser:
                 browser.terminate()

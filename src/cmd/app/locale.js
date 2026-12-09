@@ -9,6 +9,13 @@
     return typeof value === "string" ? value : original;
   }
 
+  function normalizeDictionary(pack) {
+    if (!pack || typeof pack !== "object" || Array.isArray(pack)) {
+      throw new Error("A language pack must be a JSON object.");
+    }
+    return pack;
+  }
+
   function translateText(node) {
     const current = node.nodeValue;
     const state = originals.get(node);
@@ -54,7 +61,7 @@
     const next = Object.hasOwn(languages, value) ? value : "en";
     const response = await fetch("locales/" + next + ".json", { cache: "no-store" });
     if (!response.ok) throw new Error("Could not load the selected language pack.");
-    dictionary = await response.json();
+    dictionary = normalizeDictionary(await response.json());
     language = next;
     document.documentElement.lang = language;
     apply();
@@ -66,8 +73,9 @@
     const response = await fetch("locales/index.json", { cache: "no-store" });
     if (!response.ok) throw new Error("Could not load the language list.");
     const loaded = await response.json();
-    if (!loaded || typeof loaded.en !== "string" || typeof loaded.ru !== "string") {
-      throw new Error("The language list must include English and Russian.");
+    if (!loaded || typeof loaded.en !== "string" ||
+        Object.entries(loaded).some(([code, name]) => !/^[a-z]{2}(?:-[A-Z]{2})?$/.test(code) || typeof name !== "string" || !name.trim())) {
+      throw new Error("The language list must include English and valid language names.");
     }
     languages = loaded;
   }
@@ -89,5 +97,7 @@
 
   window.appLocale = { setLanguage, loadLanguages, getLanguage: () => language,
                        t: key => translated(String(key).trim()),
+                       text: (id, fallback = id) => typeof dictionary[String(id)] === "string"
+                         ? dictionary[String(id)] : String(fallback),
                        getLanguages: () => ({ ...languages }), apply };
 })();

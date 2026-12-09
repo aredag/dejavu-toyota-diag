@@ -1,8 +1,8 @@
 # Current application state
 
-**Source repository:** `main`, release documentation for 0.17.7-dev1. **Checked:** 2026-12-09. The Engine ECU card delayed hover tooltip now uses locale dictionaries and refreshes live when language changes. The public Git Portable folder is the sole active build location; the retired standalone v0.9 Portable tree has been removed.
+**Source repository:** `main`, release documentation for 0.17.8-dev1. **Checked:** 2026-12-09. The Engine ECU card delayed hover tooltip uses locale dictionaries and refreshes when language changes. Hover hints across visible controls are audited in both languages; untranslated hints use contextual English fallbacks. Locale packs are indexed and stable namespaced keys are supported alongside legacy keys. The public Git Portable folder is the sole active build location; the retired standalone v0.9 Portable tree has been removed.
 
-## Implemented in public source / 0.17.7-dev1
+## Implemented in public source / 0.17.8-dev1
 
 - Go desktop app with embedded HTML/CSS/JS, local loopback JSON API, and separate J2534 x86/x64 workers.
 - Standard OBD-II Mode 01 through registered J2534 drivers, subject to supported PID bitmap and adapter/vehicle communication.
@@ -10,17 +10,17 @@
 - Offline GTSE/GTSR inspection, replay, bounded ISO-TP trace analysis, candidate-only OBDb-compatible signal import, and synthetic fixtures.
 - ECU route cards are available without a Health Check and are explicitly catalog/reference entries until backed by actual responses.
 - Toyota-specific route reads require the exact manually selected FAW China Corolla Cross Hybrid 2026 / MXGH10L-BHXJBC / M20G-FXS profile. Other profiles retain reference cards but cannot start those reads.
-- Integration registry and English/Russian UI selection in Settings; custom Engine ECU hover help is localized and re-translated immediately when the language changes.
+- Integration registry and English/Russian UI selection in Settings; custom Engine ECU hover help is localized and re-translated immediately when the language changes. Additional packs are discovered through the locale index, with stable namespaced keys for new translations and legacy phrase keys retained during migration.
 - Manual active vehicle profile editor in Settings; VIN and adapter fields are preserved and not writable through this form.
 - Sidebar identity label distinguishes a manual target-profile selection from an unidentified vehicle; no vehicle identification is claimed.
 - No code clearing, Security Access, Active Tests, programming, coding, or calibration changes.
 
 ## Machine evidence, kept separate from current-build validation
 
-Historical user reports state that eight engine parameters were read via Autel using standard OBD-II Mode 01. Prior GTS+ Health Check reports showed Engine `Com`, `DTC 0`; a later separate Engine menu attempt timed out. Saved GTSE records include HV Battery data and a short Motor Generator record. The exact EXE version for the eight-parameter check was not identified, so these results do not certify the current public 0.17.7-dev1 EXE. See [VEHICLE_VALIDATION.md](VEHICLE_VALIDATION.md).
+Historical user reports state that eight engine parameters were read via Autel using standard OBD-II Mode 01. Prior GTS+ Health Check reports showed Engine `Com`, `DTC 0`; a later separate Engine menu attempt timed out. Saved GTSE records include HV Battery data and a short Motor Generator record. The exact EXE version for the eight-parameter check was not identified, so these results do not certify the current public 0.17.8-dev1 EXE. See [VEHICLE_VALIDATION.md](VEHICLE_VALIDATION.md).
 
 ## Research status and next work
 
-The 57-source audit is in [RESEARCH_SOURCES.md](RESEARCH_SOURCES.md). Third-party Toyota signal data remains candidate-only unless exact market/model applicability is demonstrated. Toyota CLI is not bundled in this public source line because redistribution permission was not verified. No live vehicle or physical adapter test was performed for 0.17.7-dev1. See [AUTO_DISCOVERY.md](AUTO_DISCOVERY.md) for existing discovery boundaries and safe automation stages.
+The 57-source audit is in [RESEARCH_SOURCES.md](RESEARCH_SOURCES.md). Third-party Toyota signal data remains candidate-only unless exact market/model applicability is demonstrated. Toyota CLI is not bundled in this public source line because redistribution permission was not verified. No live vehicle or physical adapter test was performed for 0.17.8-dev1. See [AUTO_DISCOVERY.md](AUTO_DISCOVERY.md) for existing discovery boundaries and safe automation stages.
 
 The profile editor is the first profile-management increment, not a multi-profile/evidence ledger. Next priorities: explicit multi-profile/evidence management; privacy-safe report bundle with VIN redaction; robust live OBD-II session UX and logging; isolated ELM simulator then separately validated transport; import-only DTC and DBC/ARXML catalogs with per-record provenance; stable localization IDs and incremental UI/API modularization. See [ROADMAP.md](ROADMAP.md).

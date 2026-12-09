@@ -1,4 +1,7 @@
 {
+  "dialog.obdMode09Consent": "Read OBD-II Mode 09 identification from the connected vehicle? VIN and CALID/CVN may be sensitive. The full VIN will be stored locally, and the interface will show a mask. The vehicle profile will not change.",
+  "dialog.exitConfirm": "Exit the application and disconnect the VCI?",
+  "help.translationMissing": "English help is not available for this control yet.",
   "0 блоков · 0 с измерениями GTSE. Сверка FAW выполнена по точным названиям включённых параметров. F181 читает калибровку.": "0 ECUs with GTSE measurements. FAW matching uses exact signal names from the included reference data. F181 reads calibration data.",
   "0 блоков · в Health Check ответили 0 · маршрутов по GTSR 23 · —": "0 blocks · 0 responses to Health Check · routes on GTSR 23 · —",
   "0 результатов": "0 results",
@@ -698,9 +701,13 @@
   "Mode 09 identity · local": "Mode 09 identity · local",
   "Identity not requested. This is a candidate only and never changes the active vehicle profile automatically.": "Identity not requested. This is a candidate only and never changes the active vehicle profile automatically.",
   "Отдельно запрашивает стандартные Mode 09 PID 00, 02, 04 и 06 только после явного подтверждения. VIN сохраняется локально, в интерфейсе показывается маска.": "Separately requests standard Mode 09 PIDs 00, 02, 04, and 06 only after explicit confirmation. VIN is stored locally and shown masked in the interface.",
-  "Запросить OBD-II Mode 09 идентификаторы у подключённого автомобиля? VIN и CALID/CVN могут быть чувствительными. Полный VIN сохранится только локально, интерфейс покажет маску. Профиль автомобиля не изменится.": "Read OBD-II Mode 09 identification from the connected vehicle? VIN and CALID/CVN may be sensitive. The full VIN will be stored locally, and the interface will show a mask. The vehicle profile will not change.",
-  "Завершить приложение и отключить VCI?": "Exit the application and disconnect the VCI?",
   "Отдельный запрос Mode 09 VIN/CALID/CVN после подтверждения. VIN сохраняется локально, интерфейс показывает маску.": "Separate Mode 09 VIN/CALID/CVN request after confirmation. VIN is stored locally and shown masked in the interface.",
   "Показывает статус, маршруты и сохранённые данные выбранного блока.": "Shows the selected ECU's status, routes, and saved data.",
-  "PORTABLE • v0.17.7-dev1": "PORTABLE • v0.17.7-dev1"
+  "PORTABLE • v0.17.7-dev1": "PORTABLE • v0.17.7-dev1",
+  "help.openECU": "Open this ECU card to view its available information.",
+  "help.button": "Click to perform this action.",
+  "help.select": "Choose an option from this list.",
+  "help.summary": "Expand or collapse this section.",
+  "help.checkbox": "Enable or disable this option.",
+  "help.input": "Enter a value or search using this field."
 }

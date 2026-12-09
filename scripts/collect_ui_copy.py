@@ -62,33 +62,32 @@ def collect(exe: Path, edge: Path) -> dict[str, list[str]]:
                       });
                       return [...values];
                     })()""") or []
+                def collect_hover_help(locale: str, screen: str):
+                    targets = evaluate("""(() => [...document.querySelectorAll('button,input:not([type=hidden]),select,summary')].filter(el=>el.getClientRects().length).map((el,index)=>({index,label:el.id||el.textContent.trim()||el.getAttribute('aria-label')||el.placeholder||el.tagName})))()""") or []
+                    for target in targets:
+                        evaluate(f"""(()=>{{const e=document.querySelectorAll('button,input:not([type=hidden]),select,summary')[{target['index']}];if(e){{e.dispatchEvent(new PointerEvent('pointerover',{{bubbles:true}}));clearTimeout(helpTimer);const h=describeControl(e);let f='';if(e.matches('.ecu-tile'))f=appLocale.text('help.openECU','Open this ECU card to view its available information.');else if(e.matches('button'))f=appLocale.text('help.button','Click to perform this action.')+(e.textContent.trim()?' ('+e.textContent.trim()+')':'');else if(e.matches('select'))f=appLocale.text('help.select','Choose an option from this list.');else if(e.matches('summary'))f=appLocale.text('help.summary','Expand or collapse this section.');else if(e.matches('input[type=checkbox]'))f=appLocale.text('help.checkbox','Enable or disable this option.');else if(e.matches('input'))f=appLocale.text('help.input','Enter a value or search using this field.');controlHelp.textContent=appLocale.getLanguage()==='en'&&/[А-Яа-яЁё]/.test(h)?(f||appLocale.text('help.translationMissing','English help is not available for this control yet.')):h;controlHelp.hidden=false}}}})()""")
+                        time.sleep(.03)
+                        tip=evaluate("!document.querySelector('#controlHelp')?.hidden ? document.querySelector('#controlHelp').textContent.trim() : ''")
+                        if tip: result[f"{locale}:{screen}:hover:{target['label']}"]=[tip]
+                        evaluate(f"""(()=>{{const e=document.querySelectorAll('button,input:not([type=hidden]),select,summary')[{target['index']}];e?.dispatchEvent(new PointerEvent('pointerout',{{bubbles:true,relatedTarget:document.body}}))}})()""")
                 for locale in ("en", "ru"):
                     evaluate(f"appLocale.setLanguage({json.dumps(locale)})")
                     for index, tab in enumerate(tabs):
                         evaluate(f"document.querySelectorAll('#nav button')[{index}].click()")
                         time.sleep(.05)
-                        result[f"{locale}:{tab['name']}"] = rendered_values()
-                        if tab["name"] == "Car blocks":
-                            deadline = time.monotonic() + 10
-                            while time.monotonic() < deadline and not evaluate("document.querySelectorAll('#ecuTiles .ecu-tile').length"):
+                        result[f"{locale}:{tab['name']}"]=rendered_values()
+                        collect_hover_help(locale,tab['name'])
+                        if tab['name']=="Car blocks":
+                            deadline=time.monotonic()+10
+                            while time.monotonic()<deadline and not evaluate("document.querySelectorAll('#ecuTiles .ecu-tile').length"):
                                 time.sleep(.1)
                             evaluate("Array.from(document.querySelectorAll('#ecuTiles .ecu-tile')).find(b=>/Engine/i.test(b.textContent))?.click()")
-                            deadline = time.monotonic() + 5
-                            while time.monotonic() < deadline and evaluate("document.querySelector('#ecuDetails h3')?.textContent !== 'Engine'"):
+                            deadline=time.monotonic()+5
+                            while time.monotonic()<deadline and evaluate("document.querySelector('#ecuDetails h3')?.textContent !== 'Engine'"):
                                 time.sleep(.1)
                             time.sleep(.05)
-                            result[f"{locale}:{tab['name']}:Engine card"] = rendered_values()
-                            targets = evaluate("""(() => {
-                              const engine = [...document.querySelectorAll('#ecuTiles .ecu-tile')].find(b=>/Engine/i.test(b.textContent));
-                              return [engine,...document.querySelectorAll('#ecuDetails button,#ecuDetails input:not([type=hidden]),#ecuDetails select,#ecuDetails summary')].filter(Boolean).map((el,i)=>({index:i,label:el.textContent.trim()||el.getAttribute('aria-label')||el.id}));
-                            })()""") or []
-                            for target in targets:
-                                evaluate(f"""(()=>{{const all=[...document.querySelectorAll('#ecuTiles .ecu-tile'),...document.querySelectorAll('#ecuDetails button,#ecuDetails input:not([type=hidden]),#ecuDetails select,#ecuDetails summary')];all[{target['index']}].dispatchEvent(new PointerEvent('pointerover',{{bubbles:true}}))}})()""")
-                                time.sleep(.65)
-                                tip = evaluate("!document.querySelector('#controlHelp')?.hidden ? document.querySelector('#controlHelp').textContent.trim() : ''")
-                                if tip:
-                                    result[f"{locale}:{tab['name']}:Engine hover:{target['label']}"] = [tip]
-                                evaluate(f"""(()=>{{const all=[...document.querySelectorAll('#ecuTiles .ecu-tile'),...document.querySelectorAll('#ecuDetails button,#ecuDetails input:not([type=hidden]),#ecuDetails select,#ecuDetails summary')];all[{target['index']}].dispatchEvent(new PointerEvent('pointerout',{{bubbles:true,relatedTarget:document.body}}))}})()""")
+                            result[f"{locale}:{tab['name']}:Engine card"]=rendered_values()
+                            collect_hover_help(locale,f"{tab['name']}:Engine card")
                 return result
         finally:
             if browser:

@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.17.8-dev1
+
+- Audit delayed hover help across visible controls on every screen in both languages; prevent untranslated Russian tooltip text from appearing in English and provide contextual English fallback guidance.
+- Add stable namespaced locale keys for browser dialogs and fallback help, while retaining legacy source-string compatibility.
+- Load available language options from the locale index and validate explicit keys across every registered language pack.
+- Document how to add language packs and expand the UI copy collector to inspect all hoverable controls.
+
 ## 0.17.7-dev1
 
 - Fix the English Engine ECU card hover tooltip and refresh the visible tooltip when the interface language changes.
