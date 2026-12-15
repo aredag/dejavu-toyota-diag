@@ -244,7 +244,52 @@ func run() error {
 		}
 		return out
 	}
+	// Follow only advertised support pages. A failed page leaves later coverage unknown.
+	more := bitmap&1 != 0
+	for base := 0x20; more && base <= 0xe0 && !stop.Load(); base += 0x20 {
+		page, err := query(byte(base))
+		if err != nil {
+			return err
+		}
+		if len(page) != 4 {
+			emit(M{"event": "support_page_unavailable", "pid": base})
+			break
+		}
+		emit(M{"event": "support_page", "pid": base, "rawHex": fmt.Sprintf("%X", page)})
+		bits := uint32(page[0])<<24 | uint32(page[1])<<16 | uint32(page[2])<<8 | uint32(page[3])
+		for offset := 1; offset <= 32 && base+offset <= 255; offset++ {
+			if bits&(uint32(1)<<(32-offset)) != 0 {
+				supported = append(supported, byte(base+offset))
+			}
+		}
+		more = bits&1 != 0
+	}
 	emit(M{"event": "ready", "advertisedPIDs": asHex(supported), "enabledPIDs": asHex(enabled)})
+	// Preserve advertised values outside the decoded streaming set once as raw bytes.
+	// Support bitmap PIDs are already recorded separately.
+	streaming := map[byte]bool{}
+	for _, pid := range enabled {
+		streaming[pid] = true
+	}
+	for _, pid := range supported {
+		if stop.Load() {
+			break
+		}
+		if streaming[pid] || pid%0x20 == 0 {
+			continue
+		}
+		raw, err := query(pid)
+		if err != nil {
+			return err
+		}
+		if len(raw) > 0 {
+			emit(M{"event": "sample", "pid": pid, "name": fmt.Sprintf("Mode 01 PID %02X · raw", pid),
+				"display": fmt.Sprintf("Raw % X", raw), "rawHex": fmt.Sprintf("%X", raw),
+				"description": "Advertised standard PID, captured once without a decoded formula.", "unit": "",
+				"source": "OBD-II Mode 01 · ECU 0x7E8"})
+		}
+		time.Sleep(250 * time.Millisecond)
+	}
 	miss := 0
 	for !stop.Load() {
 		any := false

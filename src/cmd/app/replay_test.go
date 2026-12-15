@@ -31,6 +31,13 @@ func TestReplayFiltersNonSamplesAndInvalidRows(t *testing.T) {
 	}
 }
 
+func TestReplayRetainsRawPID(t *testing.T) {
+	r, err := parseRecording("fixture-obd.jsonl", strings.NewReader(`{"event":"sample","name":"Raw","pid":19,"rawHex":"01","time":"2026-12-06T16:00:00Z"}`))
+	if err != nil || len(r["rawSamples"].([]M)) != 1 {
+		t.Fatalf("raw replay: %v %v", r, err)
+	}
+}
+
 func TestInterruptedRecordingKeepsSamplesAndReason(t *testing.T) {
 	const sample = `{"event":"sample","name":"Coolant","value":80,"time":"2026-12-07T10:00:00Z"}`
 	for _, tc := range []struct {

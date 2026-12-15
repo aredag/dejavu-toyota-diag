@@ -91,14 +91,16 @@ func runOBDHealth(procs map[string]*syscall.Proc, ch uint32, stop *atomic.Bool) 
 	if err != nil {
 		return err
 	}
-	if statusOK && len(statusReply.payload) >= 4 {
-		a := statusReply.payload
-		mil := a[0]&0x80 != 0
-		results[len(results)-1]["milOn"] = mil
-		results[len(results)-1]["reportedDTCCount"] = a[0] & 0x7f
-		results[len(results)-1]["readinessRaw"] = strings.ToUpper(hex.EncodeToString(a[1:4]))
-	} else if statusOK {
-		results[len(results)-1]["state"] = "invalid_length"
+	if statusOK {
+		a, parseErr := obdhealth.Mode01Data(statusReply.payload, 0x01, 4)
+		if parseErr != nil {
+			results[len(results)-1]["state"] = "invalid_payload"
+		} else {
+			mil := a[0]&0x80 != 0
+			results[len(results)-1]["milOn"] = mil
+			results[len(results)-1]["reportedDTCCount"] = a[0] & 0x7f
+			results[len(results)-1]["readinessRaw"] = strings.ToUpper(hex.EncodeToString(a[1:4]))
+		}
 	}
 
 	freezeMap, freezeOK, err := add("Freeze-frame supported PID bitmap · Mode 02 PID 00 frame 00", 0x02, 0x00, 0x00)
@@ -138,7 +140,7 @@ func runOBDHealth(procs map[string]*syscall.Proc, ch uint32, stop *atomic.Bool) 
 		if !ok {
 			continue
 		}
-		codes, decodeErr := obdhealth.DecodeDTCs(reply.payload)
+		codes, decodeErr := obdhealth.DecodeCANDTCs(reply.payload)
 		row := results[len(results)-1]
 		if decodeErr != nil {
 			row["state"], row["decodeError"] = "invalid_length", decodeErr.Error()

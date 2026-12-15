@@ -1,4 +1,5 @@
 {
+  "Сырые данные PID": "Raw PID data",
   "dialog.obdMode09Consent": "Read OBD-II Mode 09 identification from the connected vehicle? VIN and CALID/CVN may be sensitive. The full VIN will be stored locally, and the interface will show a mask. The vehicle profile will not change.",
   "dialog.exitConfirm": "Exit the application and disconnect the VCI?",
   "help.translationMissing": "Help text is not available for this control.",

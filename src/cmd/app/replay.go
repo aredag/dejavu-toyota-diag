@@ -63,6 +63,7 @@ func parseRecording(name string, reader io.Reader) (M, error) {
 	scanner := bufio.NewScanner(reader)
 	scanner.Buffer(make([]byte, 4096), 1<<20)
 	samples := []M{}
+	rawSamples := []M{}
 	skipped := 0
 	summary := recordingSummary{Steps: map[string]M{}}
 	for scanner.Scan() {
@@ -76,6 +77,10 @@ func parseRecording(name string, reader io.Reader) (M, error) {
 			continue
 		}
 		_, timeErr := time.Parse(time.RFC3339Nano, str(sample["time"]))
+		if raw := str(sample["rawHex"]); raw != "" && timeErr == nil && str(sample["name"]) != "" {
+			rawSamples = append(rawSamples, M{"time": sample["time"], "name": sample["name"], "pid": sample["pid"], "rawHex": raw, "source": sample["source"]})
+			continue
+		}
 		if _, ok := sample["value"].(float64); !ok || timeErr != nil || str(sample["name"]) == "" {
 			skipped++
 			continue
@@ -90,5 +95,5 @@ func parseRecording(name string, reader io.Reader) (M, error) {
 		summary.AverageLatencyMs = &mean
 	}
 	summary.PIDCoverage = summary.coverage()
-	return M{"name": name, "source": "J2534 recording", "samples": samples, "skipped": skipped, "summary": summary}, nil
+	return M{"name": name, "source": "J2534 recording", "samples": samples, "rawSamples": rawSamples, "skipped": skipped, "summary": summary}, nil
 }
