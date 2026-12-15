@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.21.0-dev3
+
+- Correct Mode 01 Health Check PID echo handling and validate CAN DTC count-prefixed responses with test vectors.
+- Follow advertised Mode 01 support pages and capture otherwise unhandled advertised PIDs once as raw bytes.
+- Add a local GTSE signal inventory exporter with archive hashes and archive-only evidence labels.
+
 ## 0.21.0-dev2
 
 - Added a one-shot read-only standard OBD-II Health Check for readiness, bounded freeze-frame PIDs, stored/pending/permanent DTCs, and raw Mode 06 results.

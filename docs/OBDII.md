@@ -1,10 +1,12 @@
 # OBD-II coverage and status
 
+Version 0.21.0-dev3 follows advertised Mode 01 support pages through `E0`. Advertised PIDs outside the decoded streaming set are read once and retained as raw bytes. A failed support page leaves later coverage unknown. Health Check validates the Mode 01 PID echo and handles the CAN DTC count byte separately.
+
 ## Current supported path
 
 The application can request standard OBD-II Mode 01 engine parameters through a registered J2534 driver. It checks advertised PID support before reading. Availability depends on the vehicle, ECU state, selected protocol, driver, adapter, and PID bitmap. A successful driver Probe only verifies that the registered DLL opens and returns version information; it does not prove vehicle communication.
 
-The current read-only live subset is PIDs `01`–`11`, `0C`–`11`, and `1F`, but only when ECU `0x7E8` advertises them in its bitmap. It decodes monitor status, freeze-frame trigger DTC bytes, fuel-system state, calculated load, coolant temperature, fuel trims, pressure, intake pressure, RPM, speed, timing, intake temperature, MAF, throttle, and run time. PID `02` remains raw DTC bytes; it is not presented as a fault description. The worker polls sequentially with a 250 ms inter-PID delay and 750 ms cycle delay; actual refresh period is longer and depends on adapter/ECU response timeouts. PID `20` and later ranges are reported as not polled. This does not provide complete OBD service coverage or multi-ECU polling.
+The current read-only live subset is PIDs `01`–`11`, `0C`–`11`, and `1F`, but only when ECU `0x7E8` advertises them in its bitmap. It decodes monitor status, freeze-frame trigger DTC bytes, fuel-system state, calculated load, coolant temperature, fuel trims, pressure, intake pressure, RPM, speed, timing, intake temperature, MAF, throttle, and run time. PID `02` remains raw DTC bytes; it is not presented as a fault description. The worker polls sequentially with a 250 ms inter-PID delay and 750 ms cycle delay; actual refresh period is longer and depends on adapter/ECU response timeouts. Advertised support pages are followed, and other advertised PIDs are captured once as raw bytes. This does not provide complete OBD service coverage or multi-ECU polling.
 
 ## One-shot OBD-II Health Check
 
