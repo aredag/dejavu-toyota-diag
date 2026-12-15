@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.21.0-dev4
+
+- Show current OBD-II readings and timestamps directly in Connection Manager, including stale-data and disconnected states.
+
 ## 0.21.0-dev3
 
 - Correct Mode 01 Health Check PID echo handling and validate CAN DTC count-prefixed responses with test vectors.

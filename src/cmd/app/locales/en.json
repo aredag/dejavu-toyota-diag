@@ -1,5 +1,9 @@
 {
   "Сырые данные PID": "Raw PID data",
+  "Текущие показания OBD-II": "Current OBD-II readings",
+  "Данные обновляются из ECU 0x7E8.": "Readings are updated from ECU 0x7E8.",
+  "Нет активного чтения OBD-II. Запустите подключение выше.": "OBD-II reading is inactive. Start a connection above.",
+  "Устаревшие данные": "Stale data",
   "dialog.obdMode09Consent": "Read OBD-II Mode 09 identification from the connected vehicle? VIN and CALID/CVN may be sensitive. The full VIN will be stored locally, and the interface will show a mask. The vehicle profile will not change.",
   "dialog.exitConfirm": "Exit the application and disconnect the VCI?",
   "help.translationMissing": "Help text is not available for this control.",
